@@ -10,7 +10,19 @@ const DOCTOR_NAME = "Dr. Harshalata Kole";
 const CLINIC_PHONE = "+91 9420838593";
 const CLINIC_WA = "919420838593";
 const CLINIC_ADDRESS = "Krishnachhaya, Bhagwat Plots, Akola, Maharashtra";
-const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:5173";
+
+function getFrontendUrl() {
+  if (process.env.FRONTEND_URL) {
+    return process.env.FRONTEND_URL.replace(/\/+$/, "");
+  }
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
+  }
+  if (process.env.VERCEL_URL) {
+    return `https://${process.env.VERCEL_URL}`;
+  }
+  return "http://localhost:5173";
+}
 
 let transporter = null;
 if (SMTP_USER && SMTP_PASS) {
@@ -88,7 +100,7 @@ async function sendAppointmentEmails(appointment) {
           <tr><td style="padding: 10px 15px; font-weight: bold;">Patient Concern:</td><td style="padding: 10px 15px;">${notes}</td></tr>
         </table>
         <div style="text-align: center; margin: 30px 0;">
-          <a href="${FRONTEND_URL}/doctor" style="background: #0080b8; color: white; padding: 12px 25px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;">Open Doctor Portal</a>
+          <a href="${getFrontendUrl()}/doctor" style="background: #0080b8; color: white; padding: 12px 25px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;">Open Doctor Portal</a>
         </div>
       </div>
       <div style="background: #f0f5f9; padding: 15px; text-align: center; font-size: 12px; color: #5a6b7c;">

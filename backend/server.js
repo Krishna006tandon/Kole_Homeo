@@ -16,6 +16,7 @@ const mongoose = require("mongoose");
 const cors = require("cors");
 const path = require("path");
 const fs = require("fs");
+const os = require("os");
 const crypto = require("crypto");
 const multer = require("multer");
 const Razorpay = require("razorpay");
@@ -39,11 +40,59 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Uploads directory config
-const uploadsDir = path.join(__dirname, "uploads");
+const uploadsDir = process.env.VERCEL
+  ? path.join(os.tmpdir(), "kole-homeo-uploads")
+  : path.join(__dirname, "uploads");
 if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
 }
 app.use("/uploads", express.static(uploadsDir));
+
+let dbConnectPromise = null;
+let isSeeded = false;
+
+async function ensureDbConnected() {
+  if (mongoose.connection.readyState === 1) {
+    if (!isSeeded) {
+      await seedDatabaseIfEmpty();
+      isSeeded = true;
+    }
+    return;
+  }
+
+  if (!dbConnectPromise) {
+    console.log("Connecting to MongoDB...");
+    dbConnectPromise = mongoose
+      .connect(MONGODB_URI, {
+        serverSelectionTimeoutMS: 15000,
+        socketTimeoutMS: 45000
+      })
+      .then(async () => {
+        console.log("Connected to MongoDB successfully!");
+        if (!isSeeded) {
+          await seedDatabaseIfEmpty();
+          isSeeded = true;
+        }
+      })
+      .catch((err) => {
+        dbConnectPromise = null;
+        throw err;
+      });
+  }
+
+  await dbConnectPromise;
+}
+
+app.use("/api", async (req, res, next) => {
+  try {
+    await ensureDbConnected();
+    next();
+  } catch (err) {
+    console.error("MongoDB Connection Error:", err.message);
+    if (req.path === "/health") return next();
+    res.status(503).json({ error: "Database connection unavailable" });
+  }
+});
 
 // Multer Storage Configuration
 const storage = multer.diskStorage({
@@ -1350,31 +1399,26 @@ app.post("/api/auth/login", async (req, res) => {
   }
 });
 
-// Serve built React frontend in production if dist exists
+// Serve built React frontend in standalone production if dist exists
 const frontendDist = path.join(__dirname, "..", "frontend", "dist");
-if (fs.existsSync(frontendDist)) {
+if (!process.env.VERCEL && fs.existsSync(frontendDist)) {
   app.use(express.static(frontendDist));
   app.get("*", (req, res) => {
     res.sendFile(path.join(frontendDist, "index.html"));
   });
 }
 
-async function startServer() {
-  try {
-    console.log("Connecting to MongoDB...");
-    await mongoose.connect(MONGODB_URI, {
-      serverSelectionTimeoutMS: 15000,
-      socketTimeoutMS: 45000
+if (require.main === module && !process.env.VERCEL) {
+  ensureDbConnected()
+    .then(() => {
+      app.listen(PORT, () => {
+        console.log(`Dr. Harsha's Clinic Backend running at http://localhost:${PORT}`);
+      });
+    })
+    .catch((err) => {
+      console.error("MongoDB Connection Error:", err.message);
+      process.exit(1);
     });
-    console.log("Connected to MongoDB successfully!");
-    await seedDatabaseIfEmpty();
-    app.listen(PORT, () => {
-      console.log(`Dr. Harsha's Clinic Backend running at http://localhost:${PORT}`);
-    });
-  } catch (err) {
-    console.error("MongoDB Connection Error:", err.message);
-    process.exit(1);
-  }
 }
 
-startServer();
+module.exports = app;
