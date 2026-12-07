@@ -50,9 +50,34 @@ export default function AboutPage() {
           <h3 style={{ fontSize: "1.6rem", color: "var(--dark)", marginBottom: 10 }}>
             {CLINIC_INFO.doctorName} ({CLINIC_INFO.doctorMarathiName})
           </h3>
+          <div
+            style={{
+              background: "var(--primary-light)",
+              borderLeft: "4px solid var(--primary)",
+              borderRadius: 10,
+              padding: "12px 14px",
+              marginBottom: 16,
+              display: "flex",
+              flexDirection: "column",
+              gap: 6,
+              fontSize: "0.92rem",
+              color: "var(--dark)"
+            }}
+          >
+            <div>
+              <i className="fa-solid fa-chalkboard-user" style={{ color: "var(--primary)", marginRight: 8 }} />
+              <strong>{CLINIC_INFO.academicRole}</strong>
+            </div>
+            <div>
+              <i className="fa-solid fa-award" style={{ color: "var(--secondary)", marginRight: 8 }} />
+              <strong>{CLINIC_INFO.associationRole}</strong>
+            </div>
+          </div>
           <p style={{ color: "var(--light)", marginBottom: 14, lineHeight: 1.75 }}>
-            {CLINIC_INFO.doctorName} is a dedicated homoeopathic physician and psychological counselor practicing
-            at <strong>{CLINIC_INFO.addressLine}</strong>. Holding BHMS, CGO (Certificate in Gynaecology &amp;
+            {CLINIC_INFO.doctorName} is a dedicated homoeopathic physician, academician, and psychological counselor
+            practicing at <strong>{CLINIC_INFO.addressLine}</strong>. She serves as an{" "}
+            <strong>{CLINIC_INFO.academicRole}</strong> and is the{" "}
+            <strong>{CLINIC_INFO.associationRole}</strong>. Holding BHMS, CGO (Certificate in Gynaecology &amp;
             Obstetrics), and an M.A. in Psychology, she integrates classical constitutional homoeopathy with
             evidence-based emotional and behavioral counseling.
           </p>
@@ -64,7 +89,7 @@ export default function AboutPage() {
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 12, marginBottom: 22 }}>
             <div style={{ background: "var(--primary-light)", padding: 14, borderRadius: 12, textAlign: "center" }}>
-              <strong style={{ fontSize: "1.4rem", color: "var(--primary)", display: "block" }}>10+</strong>
+              <strong style={{ fontSize: "1.4rem", color: "var(--primary)", display: "block" }}>18+</strong>
               <span style={{ fontSize: "0.78rem", fontWeight: 700 }}>Years Experience</span>
             </div>
             <div style={{ background: "var(--secondary-light)", padding: 14, borderRadius: 12, textAlign: "center" }}>

@@ -33,6 +33,7 @@ export default function Footer() {
           <p style={{ fontSize: "0.92rem", color: "#b7cadb", lineHeight: 1.7 }}>
             Led by <strong>{CLINIC_INFO.doctorName}</strong> ({CLINIC_INFO.doctorMarathiName})<br />
             {CLINIC_INFO.credentialsFull}<br />
+            {CLINIC_INFO.academicRole} • {CLINIC_INFO.associationRole}<br />
             {CLINIC_INFO.addressLine} • {CLINIC_INFO.phoneDisplay}
           </p>
 

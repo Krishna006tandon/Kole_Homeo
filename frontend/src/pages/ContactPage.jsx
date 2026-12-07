@@ -22,6 +22,8 @@ export default function ContactPage() {
             <div style={{ color: "var(--secondary)", fontWeight: 700 }}>{CLINIC_INFO.marathiTitle}</div>
             <p style={{ marginTop: 6 }}>
               {CLINIC_INFO.doctorName} ({CLINIC_INFO.qualifications})<br />
+              {CLINIC_INFO.academicRole}<br />
+              {CLINIC_INFO.associationRole}<br />
               {CLINIC_INFO.addressLine}<br />
               <span style={{ color: "var(--muted)" }}>{CLINIC_INFO.marathiAddress}</span>
             </p>

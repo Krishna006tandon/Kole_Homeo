@@ -24,7 +24,7 @@ export default function HomePage() {
 
             <div className="hero-features-grid">
               <div className="hero-feature-pill">
-                <i className="fa-solid fa-award" /> 10+ Years Clinical Experience
+                <i className="fa-solid fa-award" /> 18+ Years Academic &amp; Clinical Experience
               </div>
               <div className="hero-feature-pill">
                 <i className="fa-solid fa-certificate" /> AYUSH Registered Physician
@@ -68,6 +68,14 @@ export default function HomePage() {
 
             <div className="hero-card-meta">
               <div>
+                <i className="fa-solid fa-chalkboard-user" style={{ color: "var(--primary)", marginRight: 6 }} />
+                <strong>{CLINIC_INFO.academicRole}</strong>
+              </div>
+              <div>
+                <i className="fa-solid fa-award" style={{ color: "var(--secondary)", marginRight: 6 }} />
+                <strong>{CLINIC_INFO.associationRole}</strong>
+              </div>
+              <div>
                 <i className="fa-solid fa-location-dot" style={{ color: "var(--crimson)", marginRight: 6 }} />
                 {CLINIC_INFO.addressLine}
               </div>
@@ -99,8 +107,8 @@ export default function HomePage() {
       <div className="stats-bar">
         <div className="stats-grid">
           <div>
-            <span className="stat-number">10+</span>
-            <span className="stat-label">Years Clinical Experience</span>
+            <span className="stat-number">18+</span>
+            <span className="stat-label">Years Academic &amp; Clinical Experience</span>
           </div>
           <div>
             <span className="stat-number">800+</span>
@@ -165,7 +173,10 @@ export default function HomePage() {
             <div className="info-card">
               <div className="card-icon"><i className="fas fa-user-doctor" /></div>
               <h3>Qualified Dual Expertise</h3>
-              <p>Led by {CLINIC_INFO.doctorName} ({CLINIC_INFO.qualifications}), combining clinical homeopathy with counseling psychology.</p>
+              <p>
+                Led by {CLINIC_INFO.doctorName} ({CLINIC_INFO.qualifications}), {CLINIC_INFO.academicRole} and{" "}
+                {CLINIC_INFO.associationRole}.
+              </p>
             </div>
             <div className="info-card">
               <div className="card-icon" style={{ color: "var(--accent-dark)" }}><i className="fas fa-leaf" /></div>

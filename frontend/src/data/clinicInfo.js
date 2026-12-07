@@ -6,6 +6,8 @@ export const CLINIC_INFO = {
   doctorMarathiName: "डॉ. हर्षलता कोले",
   qualifications: "BHMS, CGO, MA (Psychology)",
   credentialsFull: "BHMS | CGO | MA (Psychology) | AYUSH Registered | Counseling Psychology Specialist",
+  academicRole: "Associate Professor, Homoeopathic Medical College, Akola (18 Years)",
+  associationRole: "Secretary, Maharashtra Homoeopathic Female Doctor Association",
   addressLine: "Krishnachhaya, Bhagwat Plots, Akola, Maharashtra",
   marathiAddress: "कृष्णछाया भागवत प्लॉट्स, अकोला.",
   city: "Akola",
