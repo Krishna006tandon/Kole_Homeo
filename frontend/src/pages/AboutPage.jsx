@@ -112,7 +112,7 @@ export default function AboutPage() {
               rel="noreferrer"
               className="portal-btn portal-btn-wa"
             >
-              <i className="fa-brands fa-whatsapp" /> WhatsApp {CLINIC_INFO.phoneDisplay}
+              <i className="fa-brands fa-whatsapp" /> WhatsApp {CLINIC_INFO.whatsappDisplay}
             </a>
           </div>
         </div>

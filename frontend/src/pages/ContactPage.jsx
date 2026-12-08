@@ -36,6 +36,16 @@ export default function ContactPage() {
                 <i className="fa-solid fa-phone" /> {CLINIC_INFO.phoneDisplay}
               </a>
             </p>
+            <p style={{ fontSize: "1.02rem", fontWeight: 800, marginTop: 4 }}>
+              <a
+                href={`https://wa.me/${CLINIC_INFO.whatsappNumber}`}
+                target="_blank"
+                rel="noreferrer"
+                style={{ color: "#1fb858" }}
+              >
+                <i className="fa-brands fa-whatsapp" /> WhatsApp: {CLINIC_INFO.whatsappDisplay}
+              </a>
+            </p>
           </div>
 
           <div style={{ marginBottom: 18 }}>

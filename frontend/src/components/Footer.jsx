@@ -34,7 +34,7 @@ export default function Footer() {
             Led by <strong>{CLINIC_INFO.doctorName}</strong> ({CLINIC_INFO.doctorMarathiName})<br />
             {CLINIC_INFO.credentialsFull}<br />
             {CLINIC_INFO.academicRole} • {CLINIC_INFO.associationRole}<br />
-            {CLINIC_INFO.addressLine} • {CLINIC_INFO.phoneDisplay}
+            {CLINIC_INFO.addressLine} • Call: {CLINIC_INFO.phoneDisplay} • WhatsApp: {CLINIC_INFO.whatsappDisplay}
           </p>
 
           <div className="footer-links">

@@ -11,7 +11,7 @@ export function AppProvider({ children }) {
   const [products, setProducts] = useState(DEFAULT_PRODUCTS);
   const [settings, setSettings] = useState({
     doctorName: "Dr. Harshalata Kole",
-    clinicPhone: "+91 9420838593",
+    clinicPhone: "+91 94056 77862",
     consultationFeeOnline: 500
   });
   const [patient, setPatient] = useState(() => {

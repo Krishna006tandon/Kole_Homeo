@@ -8,7 +8,8 @@ const CLINIC_ADMIN_EMAIL = process.env.CLINIC_ADMIN_EMAIL || process.env.SMTP_US
 const CLINIC_NAME = "Dr. Harsha's Homoeopathic Speciality Clinic & Counselling Center";
 const DOCTOR_NAME = "Dr. Harshalata Kole";
 const CLINIC_PHONE = "+91 9420838593";
-const CLINIC_WA = "919420838593";
+const CLINIC_WA = "919405677862";
+const CLINIC_WA_DISPLAY = "+91 94056 77862";
 const CLINIC_ADDRESS = "Krishnachhaya, Bhagwat Plots, Akola, Maharashtra";
 
 function getFrontendUrl() {
@@ -175,7 +176,7 @@ async function sendAppointmentStatusUpdateEmail(appointment, statusNote) {
           ${appointment.doctorNotes ? `<p style="margin: 4px 0;"><strong>Doctor Notes:</strong> ${appointment.doctorNotes}</p>` : ""}
           ${statusNote ? `<p style="margin: 4px 0;"><strong>Remark:</strong> ${statusNote}</p>` : ""}
         </div>
-        <p>Questions? Call or WhatsApp us at <a href="tel:${CLINIC_PHONE}" style="color: #0080b8; font-weight: bold;">${CLINIC_PHONE}</a>.</p>
+        <p>Questions? Call us at <a href="tel:${CLINIC_PHONE}" style="color: #0080b8; font-weight: bold;">${CLINIC_PHONE}</a> or WhatsApp <a href="https://wa.me/${CLINIC_WA}" style="color: #25D366; font-weight: bold;">${CLINIC_WA_DISPLAY}</a>.</p>
       </div>
       <div style="background: #f0f5f9; padding: 15px; text-align: center; font-size: 12px; color: #5a6b7c;">
         ${CLINIC_NAME} • Akola
@@ -239,7 +240,7 @@ async function sendProductOrderEmails(order) {
             ${couponLine ? `<p style="margin: 4px 0;"><strong>Coupon Applied:</strong> ${couponLine}</p>` : ""}
             <p style="margin: 4px 0;"><strong>Delivery Address:</strong> ${address}</p>
           </div>
-          <p>For dosage guidance, contact ${DOCTOR_NAME} on WhatsApp: <a href="https://wa.me/${CLINIC_WA}" style="color: #25D366; font-weight: bold;">${CLINIC_PHONE}</a>.</p>
+          <p>For dosage guidance, contact ${DOCTOR_NAME} on WhatsApp: <a href="https://wa.me/${CLINIC_WA}" style="color: #25D366; font-weight: bold;">${CLINIC_WA_DISPLAY}</a>.</p>
         </div>
       </div>
     `;

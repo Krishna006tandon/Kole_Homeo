@@ -381,7 +381,7 @@ export default function AppointmentPage() {
             {submitting ? "Submitting..." : "Submit Appointment Request"}
           </button>
           <p style={{ textAlign: "center", fontSize: "0.86rem", color: "var(--light)", marginTop: 10 }}>
-            We'll confirm your slot via WhatsApp / Phone ({CLINIC_INFO.phoneDisplay}).
+            We'll confirm your slot via WhatsApp ({CLINIC_INFO.whatsappDisplay}) / Phone ({CLINIC_INFO.phoneDisplay}).
           </p>
         </form>
       </div>

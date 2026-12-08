@@ -12,7 +12,7 @@ const FAQS = [
   },
   {
     q: "Do you offer online consultations?",
-    a: `Yes! Both homoeopathic consultations and psychological counseling are available via phone/video. Call or WhatsApp ${CLINIC_INFO.phoneDisplay} or book directly on the website.`
+    a: `Yes! Both homoeopathic consultations and psychological counseling are available via phone/video. Call ${CLINIC_INFO.phoneDisplay} or WhatsApp ${CLINIC_INFO.whatsappDisplay}, or book directly on the website.`
   },
   {
     q: "Can homoeopathy be combined with other medications?",

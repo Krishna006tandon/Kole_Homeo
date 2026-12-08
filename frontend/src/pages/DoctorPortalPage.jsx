@@ -41,7 +41,7 @@ export default function DoctorPortalPage() {
 
   const [settingsForm, setSettingsForm] = useState({
     doctorName: settings?.doctorName || CLINIC_INFO.doctorName,
-    clinicPhone: settings?.clinicPhone || CLINIC_INFO.phoneDisplay,
+    clinicPhone: settings?.clinicPhone || CLINIC_INFO.whatsappDisplay,
     passcode: "",
     pin: "",
     consultationFeeOnline: settings?.consultationFeeOnline || 500

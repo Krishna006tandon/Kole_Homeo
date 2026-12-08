@@ -13,7 +13,7 @@ const doctorSettingSchema = new mongoose.Schema(
     },
     clinicPhone: {
       type: String,
-      default: "+91 9420838593"
+      default: "+91 94056 77862"
     },
     passcode: {
       type: String,

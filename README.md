@@ -6,6 +6,7 @@ Full-stack web application built with **React (Vite)** and **Node.js / Express +
 - **Doctor:** Dr. Harshalata Kole (डॉ. हर्षलता कोले) — BHMS, CGO, MA (Psychology)
 - **Address:** Krishnachhaya, Bhagwat Plots, Akola, Maharashtra
 - **Appointments / Online Consultation:** +91 9420838593
+- **WhatsApp:** +91 94056 77862
 
 ## Project Structure
 - `backend/` — Node.js + Express REST API, Mongoose models (`Appointment`, `Coupon`, `DoctorSetting`, `Order`, `Patient`, `Product`, `Test`, `TestSubmission`), Multer upload, Nodemailer alerts, Razorpay checkout & verification

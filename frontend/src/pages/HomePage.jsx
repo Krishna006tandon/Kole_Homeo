@@ -86,6 +86,18 @@ export default function HomePage() {
                   {CLINIC_INFO.phoneDisplay}
                 </a>
               </div>
+              <div>
+                <i className="fa-brands fa-whatsapp" style={{ color: "#25d366", marginRight: 6 }} />
+                WhatsApp:{" "}
+                <a
+                  href={`https://wa.me/${CLINIC_INFO.whatsappNumber}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{ fontWeight: 800, color: "var(--primary-dark)" }}
+                >
+                  {CLINIC_INFO.whatsappDisplay}
+                </a>
+              </div>
             </div>
 
             <a

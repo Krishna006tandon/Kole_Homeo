@@ -140,7 +140,7 @@ async function seedDatabaseIfEmpty() {
       await DoctorSetting.create({
         key: "clinic_settings",
         doctorName: "Dr. Harshalata Kole",
-        clinicPhone: "+91 9420838593",
+        clinicPhone: "+91 94056 77862",
         passcode: process.env.DOCTOR_PASSCODE || "doctor123",
         pin: process.env.DOCTOR_PIN || "1234",
         consultationFeeOnline: 500
@@ -1147,7 +1147,7 @@ app.get("/api/settings", async (req, res) => {
       settings = await DoctorSetting.create({
         key: "clinic_settings",
         doctorName: "Dr. Harshalata Kole",
-        clinicPhone: "+91 9420838593",
+        clinicPhone: "+91 94056 77862",
         passcode: "doctor123",
         pin: "1234",
         consultationFeeOnline: 500
