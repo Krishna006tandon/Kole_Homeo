@@ -29,6 +29,7 @@ const Patient = require("./models/Patient");
 const Coupon = require("./models/Coupon");
 const emailService = require("./services/emailService");
 const { DEFAULT_PRODUCTS, DEFAULT_COUPONS } = require("./seedDefaults");
+const { router: kccpaRoutes, seedKccpaIfEmpty } = require("./routes/kccpaRoutes");
 
 const app = express();
 const PORT = process.env.PORT || 5900;
@@ -159,6 +160,8 @@ async function seedDatabaseIfEmpty() {
       await Coupon.insertMany(DEFAULT_COUPONS);
       console.log("Seeded default promo coupons into MongoDB");
     }
+
+    await seedKccpaIfEmpty();
   } catch (err) {
     console.warn("Database seed warning:", err.message);
   }
@@ -1398,6 +1401,9 @@ app.post("/api/auth/login", async (req, res) => {
     res.status(401).json({ success: false, message: "Invalid doctor credentials" });
   }
 });
+
+// --- KCCPA CAREER & PERSONALITY ASSESSMENT API ---
+app.use("/api/kccpa", kccpaRoutes);
 
 // Serve built React frontend in standalone production if dist exists
 const frontendDist = path.join(__dirname, "..", "frontend", "dist");

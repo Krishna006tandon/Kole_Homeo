@@ -7,6 +7,7 @@ import {
   AddProductModal,
   WalkInAppointmentModal
 } from "../components/DoctorModals";
+import DoctorKccpaManager from "../components/DoctorKccpaManager";
 
 export default function DoctorPortalPage() {
   const {
@@ -310,6 +311,9 @@ export default function DoctorPortalPage() {
         </button>
         <button type="button" className={`portal-tab-btn ${activeTab === "coupons" ? "active" : ""}`} onClick={() => setActiveTab("coupons")}>
           <i className="fa-solid fa-tags" /> Coupons {activeCouponsCount > 0 && <span className="portal-tab-badge" style={{ background: "var(--accent-dark)" }}>{activeCouponsCount}</span>}
+        </button>
+        <button type="button" className={`portal-tab-btn ${activeTab === "kccpa" ? "active" : ""}`} onClick={() => setActiveTab("kccpa")}>
+          <i className="fa-solid fa-brain" /> KCCPA Assessments
         </button>
         <button type="button" className={`portal-tab-btn ${activeTab === "settings" ? "active" : ""}`} onClick={() => setActiveTab("settings")}>
           <i className="fa-solid fa-gear" /> Settings
@@ -719,6 +723,11 @@ export default function DoctorPortalPage() {
             </table>
           </div>
         </div>
+      )}
+
+      {/* TAB: KCCPA ASSESSMENTS */}
+      {activeTab === "kccpa" && (
+        <DoctorKccpaManager showToast={showToast} patientsDir={patientsDir} />
       )}
 
       {/* TAB 8: SETTINGS */}

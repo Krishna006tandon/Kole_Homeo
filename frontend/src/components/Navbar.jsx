@@ -45,6 +45,11 @@ export default function Navbar() {
               <i className="fa-solid fa-pills" /> Store
             </NavLink>
           </li>
+          <li>
+            <NavLink to="/assessments" className="nav-link" onClick={closeMenu}>
+              <i className="fa-solid fa-brain" /> Assessments
+            </NavLink>
+          </li>
           <li><NavLink to="/faqs" className="nav-link" onClick={closeMenu}>FAQs</NavLink></li>
           <li><NavLink to="/contact" className="nav-link" onClick={closeMenu}>Contact</NavLink></li>
           <li>

@@ -16,6 +16,7 @@ import ContactPage from "./pages/ContactPage";
 import AppointmentPage from "./pages/AppointmentPage";
 import PatientPortalPage from "./pages/PatientPortalPage";
 import DoctorPortalPage from "./pages/DoctorPortalPage";
+import AssessmentsPage from "./pages/AssessmentsPage";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -45,6 +46,8 @@ export default function App() {
               <Route path="/faqs" element={<FaqsPage />} />
               <Route path="/contact" element={<ContactPage />} />
               <Route path="/appointment" element={<AppointmentPage />} />
+              <Route path="/assessments" element={<AssessmentsPage />} />
+              <Route path="/tests" element={<AssessmentsPage />} />
               <Route path="/patient-portal" element={<PatientPortalPage />} />
               <Route path="/doctor" element={<DoctorPortalPage />} />
               <Route path="*" element={<HomePage />} />

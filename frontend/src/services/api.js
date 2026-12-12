@@ -127,5 +127,80 @@ export const api = {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ passcode })
-    })
+    }),
+
+  // KCCPA Assessments
+  getKccpaConfig: (includeInactive = false) =>
+    request(`/api/kccpa/config?includeInactive=${includeInactive}&_t=${Date.now()}`),
+  updateKccpaModule: (moduleId, payload) =>
+    request(`/api/kccpa/modules/${encodeURIComponent(moduleId)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }),
+  getKccpaQuestions: (params = {}) => {
+    const qs = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== "") qs.set(k, v);
+    });
+    qs.set("_t", Date.now());
+    return request(`/api/kccpa/questions?${qs.toString()}`);
+  },
+  addKccpaQuestion: (payload) =>
+    request("/api/kccpa/questions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }),
+  updateKccpaQuestion: (id, payload) =>
+    request(`/api/kccpa/questions/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }),
+  toggleKccpaQuestion: (id) => request(`/api/kccpa/questions/${id}/toggle`, { method: "PATCH" }),
+  deleteKccpaQuestion: (id) => request(`/api/kccpa/questions/${id}`, { method: "DELETE" }),
+  bulkUploadKccpaQuestions: (questions) =>
+    request("/api/kccpa/questions/bulk", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ questions })
+    }),
+  restoreKccpaSamples: () => request("/api/kccpa/questions/restore-samples", { method: "POST" }),
+  submitKccpaAssessment: (payload) =>
+    request("/api/kccpa/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }),
+  getKccpaSubmissions: (params = {}) => {
+    const qs = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v) qs.set(k, v);
+    });
+    qs.set("_t", Date.now());
+    return request(`/api/kccpa/submissions?${qs.toString()}`);
+  },
+  saveKccpaSubmissionNotes: (id, doctorNotes) =>
+    request(`/api/kccpa/submissions/${id}/notes`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ doctorNotes })
+    }),
+  deleteKccpaSubmission: (id) => request(`/api/kccpa/submissions/${id}`, { method: "DELETE" }),
+  getKccpaAssignments: (params = {}) => {
+    const qs = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v) qs.set(k, v);
+    });
+    qs.set("_t", Date.now());
+    return request(`/api/kccpa/assignments?${qs.toString()}`);
+  },
+  createKccpaAssignment: (payload) =>
+    request("/api/kccpa/assignments", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }),
+  deleteKccpaAssignment: (id) => request(`/api/kccpa/assignments/${id}`, { method: "DELETE" })
 };

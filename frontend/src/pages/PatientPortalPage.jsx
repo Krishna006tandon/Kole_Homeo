@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import { api } from "../services/api";
 import { CLINIC_INFO } from "../data/clinicInfo";
+import KccpaReportModal from "../components/KccpaReportModal";
 
 export default function PatientPortalPage() {
   const { patient, updatePatientSession, showToast, setBookingPrefill } = useApp();
@@ -14,8 +15,15 @@ export default function PatientPortalPage() {
   const [regForm, setRegForm] = useState({ name: "", phone: "", email: "", password: "", city: "Akola" });
 
   const [dashTab, setDashTab] = useState("apts");
-  const [dashData, setDashData] = useState({ appointments: [], orders: [], familyMembers: [] });
+  const [dashData, setDashData] = useState({
+    appointments: [],
+    orders: [],
+    familyMembers: [],
+    kccpaSubmissions: [],
+    kccpaAssignments: []
+  });
   const [loadingDash, setLoadingDash] = useState(false);
+  const [selectedReport, setSelectedReport] = useState(null);
 
   const [showFamilyModal, setShowFamilyModal] = useState(false);
   const [familyForm, setFamilyForm] = useState({ name: "", relation: "", age: "", gender: "Female", medicalHistory: "" });
@@ -25,11 +33,17 @@ export default function PatientPortalPage() {
       if (!p) return;
       setLoadingDash(true);
       try {
-        const res = await api.getPatientDashboard(p.email, p.phone || "");
+        const [res, subsRes, asgRes] = await Promise.all([
+          api.getPatientDashboard(p.email, p.phone || ""),
+          api.getKccpaSubmissions({ email: p.email, phone: p.phone || "", patientId: p.patientId || "" }).catch(() => []),
+          api.getKccpaAssignments({ email: p.email, phone: p.phone || "", patientId: p.patientId || "" }).catch(() => [])
+        ]);
         setDashData({
           appointments: res.appointments || [],
           orders: res.orders || [],
-          familyMembers: res.familyMembers || []
+          familyMembers: res.familyMembers || [],
+          kccpaSubmissions: subsRes || [],
+          kccpaAssignments: asgRes || []
         });
         if (res.patient?.patientId || res.familyMembers) {
           updatePatientSession({
@@ -307,12 +321,22 @@ export default function PatientPortalPage() {
             <div className="portal-stat-label">Remedy Orders</div>
           </div>
         </div>
+        <div className="portal-stat-card">
+          <div className="portal-stat-icon green"><i className="fa-solid fa-brain" /></div>
+          <div>
+            <div className="portal-stat-val">{dashData.kccpaSubmissions.length}</div>
+            <div className="portal-stat-label">KCCPA Assessments</div>
+          </div>
+        </div>
       </div>
 
       {/* Tabs */}
       <div className="portal-tabs-nav">
         <button type="button" className={`portal-tab-btn ${dashTab === "apts" ? "active" : ""}`} onClick={() => setDashTab("apts")}>
           <i className="fa-regular fa-calendar-check" /> My Appointments ({dashData.appointments.length})
+        </button>
+        <button type="button" className={`portal-tab-btn ${dashTab === "kccpa" ? "active" : ""}`} onClick={() => setDashTab("kccpa")}>
+          <i className="fa-solid fa-brain" /> My KCCPA Tests ({dashData.kccpaSubmissions.length})
         </button>
         <button type="button" className={`portal-tab-btn ${dashTab === "family" ? "active" : ""}`} onClick={() => setDashTab("family")}>
           <i className="fa-solid fa-users" /> Family Members ({dashData.familyMembers.length})
@@ -445,6 +469,113 @@ export default function PatientPortalPage() {
             ))
           )}
         </div>
+      )}
+
+      {/* Add Family Modal */}
+      {dashTab === "kccpa" && (
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          {dashData.kccpaAssignments.filter((a) => a.status !== "completed").length > 0 && (
+            <div className="info-card" style={{ borderLeft: "4px solid var(--secondary)" }}>
+              <h4 style={{ marginBottom: 10 }}>
+                <i className="fa-solid fa-clipboard-list" style={{ color: "var(--secondary)" }} /> Assigned by Dr. Harshalata Kole
+              </h4>
+              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                {dashData.kccpaAssignments
+                  .filter((a) => a.status !== "completed")
+                  .map((asg) => (
+                    <div
+                      key={asg.id || asg._id}
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        flexWrap: "wrap",
+                        gap: 10,
+                        padding: 12,
+                        borderRadius: 10,
+                        background: "#fdf8fc",
+                        border: "1px solid var(--border)"
+                      }}
+                    >
+                      <div>
+                        <strong>Edition: {asg.edition.toUpperCase()}</strong> •{" "}
+                        <span>{asg.moduleIds?.length ? `${asg.moduleIds.length} Module(s)` : "Full 8-Module Battery"}</span>
+                        {asg.doctorNote && (
+                          <div style={{ fontSize: "0.84rem", color: "var(--light)", marginTop: 2 }}>
+                            Note: {asg.doctorNote}
+                          </div>
+                        )}
+                      </div>
+                      <Link
+                        to={`/assessments?edition=${encodeURIComponent(asg.edition)}&lang=${encodeURIComponent(
+                          asg.language || "both"
+                        )}&assignmentId=${encodeURIComponent(asg.id || asg._id)}${
+                          asg.moduleIds?.length ? `&modules=${encodeURIComponent(asg.moduleIds.join(","))}` : ""
+                        }`}
+                        className="portal-btn portal-btn-plum"
+                      >
+                        <i className="fa-solid fa-play" /> Start Assigned Assessment
+                      </Link>
+                    </div>
+                  ))}
+              </div>
+            </div>
+          )}
+
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
+            <h4 style={{ margin: 0 }}>Completed KCCPA Assessment Reports</h4>
+            <Link to="/assessments" className="portal-btn portal-btn-primary">
+              <i className="fa-solid fa-brain" /> Open KCCPA Assessment Portal
+            </Link>
+          </div>
+
+          {dashData.kccpaSubmissions.length === 0 ? (
+            <div className="info-card" style={{ textAlign: "center", padding: 32 }}>
+              <strong>No KCCPA assessments completed yet.</strong>
+              <p style={{ margin: "8px 0 14px", color: "var(--light)" }}>
+                Take our 8-module bilingual Career, Aptitude &amp; Personality assessment to view your Individual &amp; Parent Reports.
+              </p>
+              <Link to="/assessments" className="portal-btn portal-btn-primary">Start KCCPA Assessment</Link>
+            </div>
+          ) : (
+            dashData.kccpaSubmissions.map((sub) => (
+              <div
+                key={sub.id || sub._id}
+                className="info-card"
+                style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}
+              >
+                <div>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                    <strong>{sub.submissionId}</strong>
+                    <span className="portal-badge primary">{sub.edition?.toUpperCase()}</span>
+                    {sub.riasecCode && <span className="portal-badge secondary">RIASEC: {sub.riasecCode}</span>}
+                    <span className="portal-badge success">Score: {sub.overallPercentage}%</span>
+                  </div>
+                  <div style={{ fontSize: "0.84rem", color: "var(--light)", marginTop: 4 }}>
+                    Participant: {sub.patientName} • Modules: {(sub.modulesCompleted || []).length}/8 •{" "}
+                    {new Date(sub.createdAt).toLocaleDateString()}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="portal-btn portal-btn-primary"
+                  onClick={() => setSelectedReport(sub)}
+                >
+                  <i className="fa-solid fa-file-medical" /> View Full Report
+                </button>
+              </div>
+            ))
+          )}
+        </div>
+      )}
+
+      {selectedReport && (
+        <KccpaReportModal
+          submission={selectedReport}
+          onClose={() => setSelectedReport(null)}
+          isDoctor={false}
+          showToast={showToast}
+        />
       )}
 
       {/* Add Family Modal */}
