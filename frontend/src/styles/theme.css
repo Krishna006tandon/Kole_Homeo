@@ -1548,3 +1548,50 @@ a {
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== PRINT / PDF REPORT RULES ===== */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  body.kccpa-report-open #root {
+    display: none !important;
+  }
+  body.kccpa-report-open .kccpa-report-backdrop {
+    position: static !important;
+    inset: auto !important;
+    background: #fff !important;
+    backdrop-filter: none !important;
+    padding: 0 !important;
+    display: block !important;
+    z-index: auto !important;
+  }
+  body.kccpa-report-open .kccpa-report-modal {
+    position: static !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+  body.kccpa-report-open .portal-modal-header {
+    position: static !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only-block {
+    display: block !important;
+  }
+  .info-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}

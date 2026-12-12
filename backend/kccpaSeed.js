@@ -1,141 +1,127 @@
 /**
- * KCCPA (Kole Career & Personality Assessment) — Master Blueprint & Structured Bilingual Sample Question Bank
- * Covers all 8 modules, 48 subtests, and all 5 age-specific editions (English + Marathi).
+ * KCCPA™ Version 1.0 (2026) — Kole Comprehensive Career & Personality Assessment
+ * Master Development Manual Implementation:
+ * - 5 Age Forms: KCCPA-C (8-11), KCCPA-J (12-14), KCCPA-S (15-17), KCCPA-Y (18-25), KCCPA-A (26+)
+ * - 9 Core Domains (I, A, P, E, S, B, V, L, R) + Parent/Teacher Observation Mini-Form (PT)
+ * - 102+ exact bilingual (English + Marathi) Master Bank Items with [R] reverse-scoring flags
+ * - 13 Career Clusters Compatibility Matrix & 11 Core Counsellor Interview Questions
  */
 
 const KCCPA_EDITIONS = [
   {
     key: "junior",
-    name: "KCCPA Junior",
-    nameMr: "KCCPA ज्युनियर",
+    formCode: "KCCPA-C",
+    name: "KCCPA-C (Child)",
+    nameMr: "KCCPA-C (बाल वयोगट)",
     ageRange: "8–11 Years",
     ageRangeMr: "८–११ वर्षे",
-    focus: "Foundation & Discovery",
-    focusMr: "पायाभरणी आणि शोध",
-    description: "Activity-style, simple picture/situation items focusing on basic aptitude, curiosity, strengths & behaviour."
+    approxTime: "35–45 min",
+    respondent: "Child + parent/teacher observation",
+    focus: "Exploration + emerging strengths (3-pt kid scale)",
+    focusMr: "शोध आणि मूलभूत क्षमता",
+    description:
+      "Concrete school/hobby examples using a child-friendly 3-point scale (No / Sometimes / Yes) plus Parent/Teacher observation. Avoids fixed personality labels."
   },
   {
     key: "explorer",
-    name: "KCCPA Explorer",
-    nameMr: "KCCPA एक्सप्लोरर",
+    formCode: "KCCPA-J",
+    name: "KCCPA-J (Junior)",
+    nameMr: "KCCPA-J (किशोर)",
     ageRange: "12–14 Years",
     ageRangeMr: "१२–१४ वर्षे",
-    focus: "Self-awareness & Exploration",
-    focusMr: "स्व-जाणीव आणि अन्वेषण",
-    description: "Middle-school assessment for emerging aptitude, study habits, interests, and developing personality."
+    approxTime: "50–65 min",
+    respondent: "Student + optional parent",
+    focus: "Early career exploration & study habits",
+    focusMr: "प्रारंभिक करिअर अन्वेषण",
+    description:
+      "5-point ratings with school-subject and extracurricular orientation for exploratory planning without premature occupational commitment."
   },
   {
     key: "career",
-    name: "KCCPA Career",
-    nameMr: "KCCPA करिअर",
+    formCode: "KCCPA-S",
+    name: "KCCPA-S (Senior)",
+    nameMr: "KCCPA-S (माध्यमिक / उच्च माध्यमिक)",
     ageRange: "15–17 Years",
     ageRangeMr: "१५–१७ वर्षे",
-    focus: "Stream & Career Identification",
-    focusMr: "शाखा आणि करिअर निवड",
-    description: "Stream selection (Science/Commerce/Arts/Vocational), subject mapping, detailed aptitude, personality & values."
+    approxTime: "70–90 min",
+    respondent: "Student + optional parent",
+    focus: "Stream / course / career planning",
+    focusMr: "शाखा आणि अभ्यासक्रम नियोजन",
+    description:
+      "Full 9-domain profiling for Science, Commerce, Humanities, Design, Health, Technology & Vocational pathway planning."
   },
   {
     key: "professional",
-    name: "KCCPA Professional",
-    nameMr: "KCCPA प्रोफेशनल",
+    formCode: "KCCPA-Y",
+    name: "KCCPA-Y (Young Adult)",
+    nameMr: "KCCPA-Y (युवा)",
     ageRange: "18–25 Years",
     ageRangeMr: "१८–२५ वर्षे",
-    focus: "Career Selection & Development",
-    focusMr: "करिअर निवड आणि विकास",
-    description: "College-to-career mapping, professional aptitude, employability readiness, leadership & workplace values."
+    approxTime: "80–100 min",
+    respondent: "Young adult",
+    focus: "Higher education & early career selection",
+    focusMr: "उच्च शिक्षण आणि करिअर निवड",
+    description:
+      "Course choice, employability skills, internship readiness, and structured multi-option career cluster comparison."
   },
   {
     key: "advanced",
-    name: "KCCPA Advanced",
-    nameMr: "KCCPA अ‍ॅडव्हान्स्ड",
+    formCode: "KCCPA-A",
+    name: "KCCPA-A (Adult)",
+    nameMr: "KCCPA-A (प्रौढ)",
     ageRange: "26+ Years",
     ageRangeMr: "२६+ वर्षे",
-    focus: "Career Growth & Transition",
-    focusMr: "करिअर प्रगती आणि बदल",
-    description: "Adult career transition, leadership strengths, work satisfaction, resilience & strategic growth."
+    approxTime: "80–100 min",
+    respondent: "Adult",
+    focus: "Career development & transition",
+    focusMr: "करिअर विकास आणि बदल",
+    description:
+      "Transferable strengths, work-environment alignment, career-transition readiness, and professional development priorities."
   }
 ];
 
-const LIKERT_AGREE_OPTIONS = [
-  { text: "Strongly Disagree", textMr: "पूर्णपणे असहमत", score: 1 },
-  { text: "Disagree", textMr: "असहमत", score: 2 },
-  { text: "Neutral", textMr: "तटस्थ", score: 3 },
-  { text: "Agree", textMr: "सहमत", score: 4 },
-  { text: "Strongly Agree", textMr: "पूर्णपणे सहमत", score: 5 }
+// Section 4 Universal 1-5 Rating Scale
+const SCALE_5_TRUE = [
+  { text: "Not at all true of me", textMr: "माझ्याबद्दल अजिबात खरे नाही", score: 1 },
+  { text: "A little true", textMr: "थोडेसे खरे", score: 2 },
+  { text: "Sometimes true", textMr: "कधीकधी खरे", score: 3 },
+  { text: "Mostly true", textMr: "बऱ्याच अंशी खरे", score: 4 },
+  { text: "Very true of me", textMr: "माझ्याबद्दल पूर्णपणे खरे", score: 5 }
 ];
 
-const LIKERT_INTEREST_OPTIONS = [
-  { text: "Strongly Dislike", textMr: "अजिबात आवडत नाही", score: 1 },
-  { text: "Dislike", textMr: "आवडत नाही", score: 2 },
-  { text: "Neutral", textMr: "तटस्थ", score: 3 },
-  { text: "Like", textMr: "आवडते", score: 4 },
-  { text: "Strongly Like", textMr: "खूप आवडते", score: 5 }
+// Section 9 Age-specific 3-point scale for KCCPA-C (8-11)
+const SCALE_3_CHILD = [
+  { text: "No", textMr: "नाही", score: 1 },
+  { text: "Sometimes", textMr: "कधीकधी", score: 2 },
+  { text: "Yes", textMr: "होय", score: 3 }
 ];
 
-const LIKERT_FREQ_OPTIONS = [
-  { text: "Never", textMr: "कधीच नाही", score: 1 },
-  { text: "Rarely", textMr: "क्वचितच", score: 2 },
-  { text: "Sometimes", textMr: "कधीकधी", score: 3 },
-  { text: "Often", textMr: "अनेकदा", score: 4 },
-  { text: "Always", textMr: "नेहमी", score: 5 }
-];
-
-const LIKERT_VALUE_OPTIONS = [
-  { text: "Not Important", textMr: "महत्त्वाचे नाही", score: 1 },
-  { text: "Slightly Important", textMr: "थोडे महत्त्वाचे", score: 2 },
-  { text: "Moderately Important", textMr: "मध्यम महत्त्वाचे", score: 3 },
-  { text: "Very Important", textMr: "खूप महत्त्वाचे", score: 4 },
-  { text: "Essential", textMr: "अत्यंत आवश्यक", score: 5 }
+// Section 19 Parent/Teacher Observation 1-5 scale
+const SCALE_5_OBSERVATION = [
+  { text: "1 - Rarely / Never observed", textMr: "१ - क्वचितच / कधीच नाही", score: 1 },
+  { text: "2 - Seldom observed", textMr: "२ - फार कमी वेळा", score: 2 },
+  { text: "3 - Sometimes observed", textMr: "३ - कधीकधी", score: 3 },
+  { text: "4 - Often observed", textMr: "४ - अनेकदा", score: 4 },
+  { text: "5 - Consistently observed", textMr: "५ - सातत्याने", score: 5 }
 ];
 
 const KCCPA_MODULES = [
   {
-    moduleId: "aptitude",
-    order: 1,
-    title: "Aptitude Test",
-    titleMr: "अभियोग्यता चाचणी (Aptitude)",
-    subtitle: "8 Cognitive & Reasoning Subtests (Blueprint: 100 Qs)",
-    subtitleMr: "८ बौद्धिक आणि तार्किक उपचाचण्या",
-    description:
-      "Measures Verbal, Numerical, Logical, Abstract, Spatial, Mechanical reasoning, Memory, and Attention with domain-wise scoring.",
-    descriptionMr:
-      "भाषिक, संख्यात्मक, तार्किक, अमूर्त, अवकाशीय, यांत्रिक तर्कशक्ती, स्मरणशक्ती आणि एकाग्रता यांचे मोजमाप करते.",
-    icon: "fa-brain",
-    color: "#0080B8",
-    durationMinutes: 25,
-    blueprintTotalQuestions: 100,
-    questionFormat: "mcq",
-    scoringMethod: "aptitude",
-    enabledEditions: ["junior", "explorer", "career", "professional", "advanced"],
-    accessMode: "public",
-    fee: 0,
-    isActive: true,
-    subtests: [
-      { key: "verbal_reasoning", name: "Verbal Reasoning", nameMr: "भाषिक तर्क", blueprintCount: 15, strengthCategory: "Communication" },
-      { key: "numerical_reasoning", name: "Numerical Reasoning", nameMr: "संख्यात्मक तर्क", blueprintCount: 15, strengthCategory: "Analytical" },
-      { key: "logical_reasoning", name: "Logical Reasoning", nameMr: "तार्किक विचार", blueprintCount: 15, strengthCategory: "Analytical" },
-      { key: "abstract_reasoning", name: "Abstract Reasoning", nameMr: "अमूर्त तर्क", blueprintCount: 15, strengthCategory: "Creative" },
-      { key: "spatial_reasoning", name: "Spatial Reasoning", nameMr: "अवकाशीय कल्पना", blueprintCount: 15, strengthCategory: "Creative" },
-      { key: "mechanical_reasoning", name: "Mechanical Reasoning", nameMr: "यांत्रिक तर्क", blueprintCount: 10, strengthCategory: "Practical" },
-      { key: "memory", name: "Memory", nameMr: "स्मरणशक्ती", blueprintCount: 10, strengthCategory: "Academic" },
-      { key: "attention", name: "Attention & Accuracy", nameMr: "एकाग्रता आणि अचूकता", blueprintCount: 5, strengthCategory: "Organisational" }
-    ]
-  },
-  {
     moduleId: "interest",
-    order: 2,
-    title: "Career Interest Test (RIASEC)",
-    titleMr: "करिअर आवड चाचणी (RIASEC)",
-    subtitle: "Holland RIASEC 6-Domain Profiling (Blueprint: 60 Qs)",
-    subtitleMr: "हॉलंड RIASEC ६-क्षेत्र आवड चाचणी",
+    domainCode: "I",
+    order: 1,
+    title: "Career Interest (RIASEC)",
+    titleMr: "करिअर आवड (RIASEC)",
+    subtitle: "Domain I • 12 Master Items (R, I, A, S, E, C)",
+    subtitleMr: "क्षेत्र I • १२ मुख्य प्रश्न",
     description:
-      "Identifies your dominant interest code (Top-3 RIASEC letters, e.g., SIA, Investigative-Artistic-Social) across 6 career themes.",
+      "Measures six career-exploration themes (Realistic, Investigative, Artistic, Social, Enterprising, Conventional) to identify top interest patterns.",
     descriptionMr:
-      "६ करिअर क्षेत्रांपैकी तुमचा मुख्य आवड कोड (उदा. SIA) ओळखते.",
+      "६ करिअर आवड क्षेत्रांचे (R, I, A, S, E, C) मूल्यांकन करून तुमचा मुख्य आवड कोड ओळखते.",
     icon: "fa-compass",
     color: "#A54486",
-    durationMinutes: 15,
-    blueprintTotalQuestions: 60,
+    durationMinutes: 10,
+    blueprintTotalQuestions: 12,
     questionFormat: "likert",
     scoringMethod: "riasec",
     enabledEditions: ["junior", "explorer", "career", "professional", "advanced"],
@@ -143,29 +129,61 @@ const KCCPA_MODULES = [
     fee: 0,
     isActive: true,
     subtests: [
-      { key: "realistic", name: "Realistic (Doers)", nameMr: "वास्तववादी / प्रात्यक्षिक (R)", blueprintCount: 10, strengthCategory: "Practical" },
-      { key: "investigative", name: "Investigative (Thinkers)", nameMr: "संशोधनात्मक / विश्लेषक (I)", blueprintCount: 10, strengthCategory: "Analytical" },
-      { key: "artistic", name: "Artistic (Creators)", nameMr: "कलात्मक / सर्जनशील (A)", blueprintCount: 10, strengthCategory: "Creative" },
-      { key: "social", name: "Social (Helpers)", nameMr: "सामाजिक / मदतनीस (S)", blueprintCount: 10, strengthCategory: "Interpersonal" },
-      { key: "enterprising", name: "Enterprising (Persuaders)", nameMr: "उद्योजकीय / नेतृत्वशील (E)", blueprintCount: 10, strengthCategory: "Leadership" },
-      { key: "conventional", name: "Conventional (Organizers)", nameMr: "संघटनात्मक / नियोजनबद्ध (C)", blueprintCount: 10, strengthCategory: "Organisational" }
+      { key: "realistic", name: "Realistic (R)", nameMr: "वास्तववादी / प्रात्यक्षिक (R)", blueprintCount: 2, strengthCategory: "Practical" },
+      { key: "investigative", name: "Investigative (I)", nameMr: "संशोधनात्मक / विश्लेषक (I)", blueprintCount: 2, strengthCategory: "Analytical" },
+      { key: "artistic", name: "Artistic (A)", nameMr: "कलात्मक / सर्जनशील (A)", blueprintCount: 2, strengthCategory: "Creative" },
+      { key: "social", name: "Social (S)", nameMr: "सामाजिक / मदतनीस (S)", blueprintCount: 2, strengthCategory: "Interpersonal" },
+      { key: "enterprising", name: "Enterprising (E)", nameMr: "उद्योजकीय / नेतृत्व (E)", blueprintCount: 2, strengthCategory: "Leadership" },
+      { key: "conventional", name: "Conventional (C)", nameMr: "संघटनात्मक / अचूकता (C)", blueprintCount: 2, strengthCategory: "Organisational" }
+    ]
+  },
+  {
+    moduleId: "aptitude",
+    domainCode: "A",
+    order: 2,
+    title: "Aptitude / Cognitive Profile",
+    titleMr: "अभियोग्यता चाचणी (प्रोटोटाइप)",
+    subtitle: "Domain A • 10 Objective Prototype Items (Not an IQ Score)",
+    subtitleMr: "क्षेत्र A • १० वस्तुनिष्ठ सराव प्रश्न",
+    description:
+      "Prototype aptitude mini-battery measuring Verbal, Numerical, Logical, Pattern, Spatial, and Attention skills with objective scoring & timing.",
+    descriptionMr:
+      "भाषिक, संख्यात्मक, तार्किक, आकृती, अवकाशीय आणि एकाग्रता कौशल्यांची प्राथमिक चाचणी (ही प्रमाणित IQ चाचणी नाही).",
+    icon: "fa-brain",
+    color: "#0080B8",
+    durationMinutes: 15,
+    blueprintTotalQuestions: 10,
+    questionFormat: "mcq",
+    scoringMethod: "aptitude",
+    enabledEditions: ["junior", "explorer", "career", "professional", "advanced"],
+    accessMode: "public",
+    fee: 0,
+    isActive: true,
+    subtests: [
+      { key: "verbal_reasoning", name: "Verbal Reasoning", nameMr: "भाषिक तर्क", blueprintCount: 2, strengthCategory: "Communication" },
+      { key: "numerical_reasoning", name: "Numerical Reasoning", nameMr: "संख्यात्मक तर्क", blueprintCount: 3, strengthCategory: "Analytical" },
+      { key: "logical_reasoning", name: "Logical Reasoning", nameMr: "तार्किक विचार", blueprintCount: 2, strengthCategory: "Analytical" },
+      { key: "abstract_reasoning", name: "Pattern / Abstract", nameMr: "आकृती क्रम", blueprintCount: 1, strengthCategory: "Creative" },
+      { key: "spatial_reasoning", name: "Spatial Reasoning", nameMr: "अवकाशीय कल्पना", blueprintCount: 1, strengthCategory: "Practical" },
+      { key: "attention", name: "Attention & Accuracy", nameMr: "एकाग्रता व अचूकता", blueprintCount: 1, strengthCategory: "Organisational" }
     ]
   },
   {
     moduleId: "personality",
+    domainCode: "P",
     order: 3,
-    title: "Personality Test (Big Five)",
-    titleMr: "व्यक्तिमत्त्व चाचणी (Big Five)",
-    subtitle: "5 Core Personality Traits (Blueprint: 60 Qs)",
-    subtitleMr: "व्यक्तिमत्त्वाचे ५ प्रमुख पैलू",
+    title: "Personality / Work Style",
+    titleMr: "व्यक्तिमत्त्व आणि कार्यशैली",
+    subtitle: "Domain P • 12 Master Items (Continuum Profile)",
+    subtitleMr: "क्षेत्र P • १२ मुख्य प्रश्न",
     description:
-      "Evaluates Openness, Conscientiousness, Extraversion, Agreeableness, and Emotional Stability to match work environments.",
+      "Evaluates Openness, Conscientiousness, Extraversion, Agreeableness, Emotional Stability & Assertiveness as descriptive continuums.",
     descriptionMr:
-      "मोकळेपणा, कर्तव्यदक्षता, बहिर्मुखता, सहकार्यवृत्ती आणि भावनिक स्थिरता यांचे मूल्यांकन करते.",
+      "मोकळेपणा, कर्तव्यदक्षता, बहिर्मुखता, सहकार्य, भावनिक स्थिरता आणि ठामपणा यांचा कार्यशैली आढावा.",
     icon: "fa-masks-theater",
     color: "#70B008",
-    durationMinutes: 15,
-    blueprintTotalQuestions: 60,
+    durationMinutes: 10,
+    blueprintTotalQuestions: 12,
     questionFormat: "likert",
     scoringMethod: "big_five",
     enabledEditions: ["junior", "explorer", "career", "professional", "advanced"],
@@ -173,87 +191,118 @@ const KCCPA_MODULES = [
     fee: 0,
     isActive: true,
     subtests: [
-      { key: "openness", name: "Openness to Experience", nameMr: "नवीन अनुभवांसाठी मोकळेपणा", blueprintCount: 12, strengthCategory: "Creative" },
-      { key: "conscientiousness", name: "Conscientiousness", nameMr: "कर्तव्यदक्षता व शिस्त", blueprintCount: 12, strengthCategory: "Organisational" },
-      { key: "extraversion", name: "Extraversion", nameMr: "बहिर्मुखता", blueprintCount: 12, strengthCategory: "Communication" },
-      { key: "agreeableness", name: "Agreeableness", nameMr: "सहकार्य आणि सौहार्द", blueprintCount: 12, strengthCategory: "Interpersonal" },
-      { key: "emotional_stability", name: "Emotional Stability", nameMr: "भावनिक स्थिरता", blueprintCount: 12, strengthCategory: "Leadership" }
+      { key: "conscientiousness", name: "Conscientiousness", nameMr: "कर्तव्यदक्षता व नियोजन", blueprintCount: 3, strengthCategory: "Organisational" },
+      { key: "openness", name: "Openness to Experience", nameMr: "नवीन अनुभवांसाठी मोकळेपणा", blueprintCount: 2, strengthCategory: "Creative" },
+      { key: "extraversion", name: "Extraversion", nameMr: "बहिर्मुखता / सामाजिक ऊर्जा", blueprintCount: 2, strengthCategory: "Communication" },
+      { key: "agreeableness", name: "Agreeableness", nameMr: "सहकार्य आणि संवेदनशीलता", blueprintCount: 1, strengthCategory: "Interpersonal" },
+      { key: "assertiveness", name: "Assertiveness & Flexibility", nameMr: "ठामपणा आणि लवचिकता", blueprintCount: 2, strengthCategory: "Leadership" },
+      { key: "emotional_stability", name: "Emotional Stability", nameMr: "भावनिक स्थिरता", blueprintCount: 2, strengthCategory: "Leadership" }
     ]
   },
   {
     moduleId: "emotional",
+    domainCode: "E",
     order: 4,
-    title: "Emotional Competency Assessment",
-    titleMr: "भावनिक क्षमता मूल्यांकन (EI)",
-    subtitle: "Emotional Intelligence & Resilience (Blueprint: 40 Qs)",
-    subtitleMr: "भावनिक बुद्धिमत्ता आणि लवचिकता",
+    title: "Emotional Skills",
+    titleMr: "भावनिक कौशल्ये",
+    subtitle: "Domain E • 10 Master Items (Awareness, Regulation, Empathy, Resilience)",
+    subtitleMr: "क्षेत्र E • १० मुख्य प्रश्न",
     description:
-      "Combines situational judgement and self-report items across awareness, regulation, empathy, motivation, and coping.",
+      "Assesses emotional awareness, pausing before reacting, empathy, feedback acceptance, and bounce-back resilience (not a clinical diagnosis).",
     descriptionMr:
-      "भावनिक जाणीव, नियंत्रण, सहानुभूती, प्रेरणा आणि तणाव व्यवस्थापन यांचे मोजमाप करते.",
+      "भावनिक जाणीव, नियंत्रण, सहानुभूती आणि कठीण परिस्थितीतून सावरण्याची क्षमता मोजते.",
     icon: "fa-heart-pulse",
     color: "#B83227",
-    durationMinutes: 12,
-    blueprintTotalQuestions: 40,
-    questionFormat: "mixed",
+    durationMinutes: 8,
+    blueprintTotalQuestions: 10,
+    questionFormat: "likert",
     scoringMethod: "competency",
     enabledEditions: ["junior", "explorer", "career", "professional", "advanced"],
     accessMode: "public",
     fee: 0,
     isActive: true,
     subtests: [
-      { key: "emotional_awareness", name: "Emotional Awareness", nameMr: "भावनिक जाणीव", blueprintCount: 8, strengthCategory: "Interpersonal" },
-      { key: "emotional_regulation", name: "Emotional Regulation", nameMr: "भावनिक नियंत्रण", blueprintCount: 8, strengthCategory: "Leadership" },
-      { key: "empathy", name: "Empathy", nameMr: "सहानुभूती", blueprintCount: 8, strengthCategory: "Interpersonal" },
-      { key: "motivation", name: "Self-Motivation", nameMr: "स्व-प्रेरणा", blueprintCount: 8, strengthCategory: "Leadership" },
-      { key: "resilience_coping", name: "Resilience & Coping", nameMr: "तणाव सहनशक्ती", blueprintCount: 8, strengthCategory: "Practical" }
+      { key: "emotional_awareness", name: "Emotional Awareness", nameMr: "भावनिक जाणीव", blueprintCount: 2, strengthCategory: "Interpersonal" },
+      { key: "emotional_regulation", name: "Emotional Regulation", nameMr: "भावनिक नियंत्रण", blueprintCount: 3, strengthCategory: "Leadership" },
+      { key: "empathy", name: "Empathy", nameMr: "सहानुभूती", blueprintCount: 1, strengthCategory: "Interpersonal" },
+      { key: "resilience", name: "Resilience & Encouragement", nameMr: "लवचिकता व आत्मप्रेरणा", blueprintCount: 4, strengthCategory: "Practical" }
     ]
   },
   {
     moduleId: "social",
+    domainCode: "S",
     order: 5,
-    title: "Social & Behavioural Assessment",
-    titleMr: "सामाजिक आणि वर्तणूक चाचणी",
-    subtitle: "Interpersonal & Leadership Skills (Blueprint: 30 Qs)",
-    subtitleMr: "संवाद, संघकार्य आणि नेतृत्व कौशल्ये",
+    title: "Social Functioning",
+    titleMr: "सामाजिक कार्यक्षमता",
+    subtitle: "Domain S • 10 Master Items (Communication, Cooperation, Conflict, Confidence)",
+    subtitleMr: "क्षेत्र S • १० मुख्य प्रश्न",
     description:
-      "Evaluates Communication, Teamwork, Leadership, Decision-making, Adaptability, and Responsibility in real-life situations.",
+      "Measures active listening, clarity of expression, group cooperation, respectful disagreement, feedback, and social confidence.",
     descriptionMr:
-      "संवाद, सांघिक काम, नेतृत्व, निर्णयक्षमता, जुळवून घेणे आणि जबाबदारी यांचे मूल्यांकन करते.",
+      "लक्षपूर्वक ऐकणे, स्पष्ट संवाद, सहकार्य, मतभेद हाताळणे आणि सामाजिक आत्मविश्वास तपासते.",
     icon: "fa-people-group",
     color: "#005E8A",
-    durationMinutes: 10,
-    blueprintTotalQuestions: 30,
-    questionFormat: "mixed",
+    durationMinutes: 8,
+    blueprintTotalQuestions: 10,
+    questionFormat: "likert",
     scoringMethod: "competency",
     enabledEditions: ["junior", "explorer", "career", "professional", "advanced"],
     accessMode: "public",
     fee: 0,
     isActive: true,
     subtests: [
-      { key: "communication", name: "Communication", nameMr: "संवाद कौशल्य", blueprintCount: 5, strengthCategory: "Communication" },
-      { key: "teamwork", name: "Teamwork", nameMr: "सांघिक कार्य", blueprintCount: 5, strengthCategory: "Interpersonal" },
-      { key: "leadership", name: "Leadership", nameMr: "नेतृत्व", blueprintCount: 5, strengthCategory: "Leadership" },
-      { key: "decision_making", name: "Decision-Making", nameMr: "निर्णयक्षमता", blueprintCount: 5, strengthCategory: "Analytical" },
-      { key: "adaptability", name: "Adaptability", nameMr: "परिस्थितीशी जुळवून घेणे", blueprintCount: 5, strengthCategory: "Practical" },
-      { key: "responsibility", name: "Responsibility", nameMr: "जबाबदारीची जाणीव", blueprintCount: 5, strengthCategory: "Organisational" }
+      { key: "communication", name: "Communication", nameMr: "संवाद कौशल्य", blueprintCount: 3, strengthCategory: "Communication" },
+      { key: "cooperation", name: "Cooperation & Trust", nameMr: "सहकार्य आणि विश्वास", blueprintCount: 4, strengthCategory: "Interpersonal" },
+      { key: "conflict_handling", name: "Conflict Handling", nameMr: "मतभेद हाताळणे", blueprintCount: 2, strengthCategory: "Leadership" },
+      { key: "social_confidence", name: "Social Confidence", nameMr: "सामाजिक आत्मविश्वास", blueprintCount: 1, strengthCategory: "Communication" }
+    ]
+  },
+  {
+    moduleId: "behaviour",
+    domainCode: "B",
+    order: 6,
+    title: "Behavioural Style",
+    titleMr: "वर्तणूक शैली",
+    subtitle: "Domain B • 10 Master Items (Persistence, Responsibility, Initiative, Adaptability)",
+    subtitleMr: "क्षेत्र B • १० मुख्य प्रश्न",
+    description:
+      "Evaluates persistence, self-starting initiative, careful work checking, prioritization, adaptability, and thoughtful risk preference.",
+    descriptionMr:
+      "चिकाटी, पुढाकार, जबाबदारी, प्राधान्यक्रम, जुळवून घेणे आणि जोखीम विचारक्षमता मोजते.",
+    icon: "fa-list-check",
+    color: "#0E7490",
+    durationMinutes: 8,
+    blueprintTotalQuestions: 10,
+    questionFormat: "likert",
+    scoringMethod: "competency",
+    enabledEditions: ["junior", "explorer", "career", "professional", "advanced"],
+    accessMode: "public",
+    fee: 0,
+    isActive: true,
+    subtests: [
+      { key: "persistence", name: "Persistence", nameMr: "चिकाटी", blueprintCount: 3, strengthCategory: "Practical" },
+      { key: "initiative", name: "Initiative", nameMr: "पुढाकार वृत्ती", blueprintCount: 2, strengthCategory: "Leadership" },
+      { key: "responsibility", name: "Responsibility & Prioritizing", nameMr: "जबाबदारी आणि नियोजन", blueprintCount: 3, strengthCategory: "Organisational" },
+      { key: "adaptability", name: "Adaptability", nameMr: "लवचिकता", blueprintCount: 1, strengthCategory: "Practical" },
+      { key: "risk_preference", name: "Thoughtful Risk & Challenge", nameMr: "विचारपूर्वक जोखीम व आव्हान", blueprintCount: 1, strengthCategory: "Analytical" }
     ]
   },
   {
     moduleId: "values",
-    order: 6,
+    domainCode: "V",
+    order: 7,
     title: "Values & Motivation",
-    titleMr: "मूल्ये आणि प्रेरणा चाचणी",
-    subtitle: "Core Work & Life Priorities (Blueprint: 30 Qs)",
-    subtitleMr: "कार्यमूल्ये आणि जीवन प्राधान्यक्रम",
+    titleMr: "मूल्ये आणि प्रेरणा",
+    subtitle: "Domain V • 10 Master Items (Security, Autonomy, Helping, Challenge, Balance)",
+    subtitleMr: "क्षेत्र V • १० मुख्य प्रश्न",
     description:
-      "Clarifies what drives long-term career satisfaction: Achievement, Independence, Finances, Security, Service, or Recognition.",
+      "Identifies your top work-life drivers: stability, autonomy, helping others, creativity, challenge, recognition, work-life balance & income.",
     descriptionMr:
-      "दीर्घकालीन करिअर समाधानासाठी तुमचे प्राधान्यक्रम (यश, स्वातंत्र्य, सुरक्षितता, समाजसेवा इ.) तपासते.",
+      "स्थैर्य, स्वातंत्र्य, समाजसेवा, सर्जनशीलता, आव्हान, ओळख, जीवन-समतोल आणि आर्थिक प्राधान्य तपासते.",
     icon: "fa-scale-balanced",
     color: "#7E2E64",
-    durationMinutes: 10,
-    blueprintTotalQuestions: 30,
+    durationMinutes: 8,
+    blueprintTotalQuestions: 10,
     questionFormat: "likert",
     scoringMethod: "profile",
     enabledEditions: ["junior", "explorer", "career", "professional", "advanced"],
@@ -261,1017 +310,609 @@ const KCCPA_MODULES = [
     fee: 0,
     isActive: true,
     subtests: [
-      { key: "achievement", name: "Achievement", nameMr: "यश आणि उत्कृष्टता", blueprintCount: 5, strengthCategory: "Leadership" },
-      { key: "independence", name: "Independence", nameMr: "स्वातंत्र्य", blueprintCount: 5, strengthCategory: "Creative" },
-      { key: "financial_priorities", name: "Financial Priorities", nameMr: "आर्थिक प्राधान्य", blueprintCount: 5, strengthCategory: "Practical" },
-      { key: "security", name: "Job & Life Security", nameMr: "सुरक्षितता व स्थैर्य", blueprintCount: 5, strengthCategory: "Organisational" },
-      { key: "social_contribution", name: "Social Contribution", nameMr: "सामाजिक योगदान", blueprintCount: 5, strengthCategory: "Interpersonal" },
-      { key: "recognition_lifestyle", name: "Recognition & Lifestyle", nameMr: "ओळख आणि जीवनशैली", blueprintCount: 5, strengthCategory: "Communication" }
+      { key: "security", name: "Security & Stability", nameMr: "सुरक्षितता व स्थैर्य", blueprintCount: 1, strengthCategory: "Organisational" },
+      { key: "autonomy", name: "Autonomy & Responsibility", nameMr: "स्वातंत्र्य व जबाबदारी", blueprintCount: 2, strengthCategory: "Leadership" },
+      { key: "helping", name: "Helping Others", nameMr: "इतरांना मदत", blueprintCount: 1, strengthCategory: "Interpersonal" },
+      { key: "creativity_value", name: "Creativity & Interest Fit", nameMr: "सर्जनशीलता व आवड", blueprintCount: 2, strengthCategory: "Creative" },
+      { key: "challenge_value", name: "Intellectual Challenge", nameMr: "बौद्धिक आव्हान", blueprintCount: 1, strengthCategory: "Analytical" },
+      { key: "status_financial", name: "Recognition & Financial Growth", nameMr: "ओळख व आर्थिक प्रगती", blueprintCount: 2, strengthCategory: "Practical" },
+      { key: "balance", name: "Work-Life Balance", nameMr: "काम-जीवन समतोल", blueprintCount: 1, strengthCategory: "Organisational" }
     ]
   },
   {
     moduleId: "academic",
-    order: 7,
-    title: "Academic & Learning Profile",
-    titleMr: "शैक्षणिक आणि अध्ययन प्रोफाइल",
-    subtitle: "Subject Readiness & Study Habits (Blueprint: 30 Qs)",
-    subtitleMr: "विषय समज आणि अभ्यास सवयी",
+    domainCode: "L",
+    order: 8,
+    title: "Learning Profile",
+    titleMr: "अध्ययन आणि अभ्यास प्रोफाइल",
+    subtitle: "Domain L • 8 Master Items (Preferred Study Approaches)",
+    subtitleMr: "क्षेत्र L • ८ मुख्य प्रश्न",
     description:
-      "Assesses Language proficiency, Numerical understanding, Scientific reasoning, General knowledge, Study habits & Learning strategies.",
+      "Explores preferred learning strategies—visual/verbal, hands-on practice, logical analysis, group study, independent study, and big-picture thinking.",
     descriptionMr:
-      "भाषिक कौशल्य, गणितीय समज, वैज्ञानिक दृष्टिकोन, सामान्य ज्ञान आणि अभ्यासाच्या सवयी तपासते.",
+      "अभ्यासाच्या आवडत्या पद्धती (आकृत्या, सराव, तार्किक टप्पे, गट-चर्चा, स्वतंत्र अभ्यास) ओळखते.",
     icon: "fa-book-open-reader",
     color: "#4F8005",
-    durationMinutes: 12,
-    blueprintTotalQuestions: 30,
-    questionFormat: "mixed",
+    durationMinutes: 6,
+    blueprintTotalQuestions: 8,
+    questionFormat: "likert",
     scoringMethod: "profile",
     enabledEditions: ["junior", "explorer", "career", "professional", "advanced"],
     accessMode: "public",
     fee: 0,
     isActive: true,
     subtests: [
-      { key: "language_proficiency", name: "Language Proficiency", nameMr: "भाषिक प्राविण्य", blueprintCount: 5, strengthCategory: "Communication" },
-      { key: "numerical_understanding", name: "Numerical Understanding", nameMr: "संख्यात्मक समज", blueprintCount: 5, strengthCategory: "Analytical" },
-      { key: "scientific_reasoning", name: "Scientific Reasoning", nameMr: "वैज्ञानिक तर्क", blueprintCount: 5, strengthCategory: "Academic" },
-      { key: "general_knowledge", name: "General Knowledge Application", nameMr: "सामान्य ज्ञान उपयोजन", blueprintCount: 5, strengthCategory: "Academic" },
-      { key: "study_habits", name: "Study Habits", nameMr: "अभ्यासाच्या सवयी", blueprintCount: 5, strengthCategory: "Organisational" },
-      { key: "learning_strategies", name: "Learning Strategies", nameMr: "शिकण्याच्या पद्धती", blueprintCount: 5, strengthCategory: "Academic" }
+      { key: "visual_verbal", name: "Visual & Verbal", nameMr: "दृश्य व भाषिक पद्धत", blueprintCount: 2, strengthCategory: "Communication" },
+      { key: "practical_learning", name: "Practical / Hands-on", nameMr: "प्रात्यक्षिक सराव", blueprintCount: 2, strengthCategory: "Practical" },
+      { key: "analytical_learning", name: "Analytical & Conceptual", nameMr: "तार्किक व संकल्पनात्मक", blueprintCount: 2, strengthCategory: "Academic" },
+      { key: "collaborative_learning", name: "Collaborative Study", nameMr: "सहकारी अभ्यास", blueprintCount: 1, strengthCategory: "Interpersonal" },
+      { key: "independent_learning", name: "Independent Study", nameMr: "स्वतंत्र अभ्यास", blueprintCount: 1, strengthCategory: "Academic" }
     ]
   },
   {
     moduleId: "readiness",
-    order: 8,
-    title: "Career Readiness & Opportunities",
-    titleMr: "करिअर सज्जता आणि संधी",
-    subtitle: "Planning, Goals & Employability (Blueprint: 30 Qs)",
-    subtitleMr: "नियोजन, ध्येयनिश्चिती आणि संधींची जाणीव",
+    domainCode: "R",
+    order: 9,
+    title: "Career Readiness",
+    titleMr: "करिअर सज्जता",
+    subtitle: "Domain R • 10 Master Items (Ages 12+ Exploration, Decision & Action)",
+    subtitleMr: "क्षेत्र R • १० मुख्य प्रश्न",
     description:
-      "Evaluates Career awareness, Exploration, Goal setting, Decision-making, Planning, and Opportunity awareness.",
+      "Assesses self-knowledge, career exploration, option comparison, decision-making confidence, and realistic action planning.",
     descriptionMr:
-      "करिअर जागरूकता, शोध, ध्येयनिश्चिती, निर्णयक्षमता, नियोजन आणि नवीन संधींची जाणीव यांचे मोजमाप करते.",
+      "स्व-ओळख, करिअर शोध, पर्यायांची तुलना, निर्णयक्षमता आणि कृती आराखडा तपासते.",
     icon: "fa-rocket",
     color: "#D35400",
-    durationMinutes: 10,
-    blueprintTotalQuestions: 30,
+    durationMinutes: 8,
+    blueprintTotalQuestions: 10,
     questionFormat: "likert",
     scoringMethod: "competency",
-    enabledEditions: ["junior", "explorer", "career", "professional", "advanced"],
+    enabledEditions: ["explorer", "career", "professional", "advanced"], // Section 10: '—' for 8-11
     accessMode: "public",
     fee: 0,
     isActive: true,
     subtests: [
-      { key: "career_awareness", name: "Career Awareness", nameMr: "करिअर जागरूकता", blueprintCount: 5, strengthCategory: "Academic" },
-      { key: "career_exploration", name: "Career Exploration", nameMr: "करिअर शोध", blueprintCount: 5, strengthCategory: "Creative" },
-      { key: "goal_setting", name: "Goal Setting", nameMr: "ध्येय निश्चिती", blueprintCount: 5, strengthCategory: "Leadership" },
-      { key: "career_decision_making", name: "Decision-Making", nameMr: "करिअर निर्णयक्षमता", blueprintCount: 5, strengthCategory: "Analytical" },
-      { key: "planning", name: "Planning", nameMr: "नियोजन कौशल्य", blueprintCount: 5, strengthCategory: "Organisational" },
-      { key: "opportunity_awareness", name: "Opportunity Awareness", nameMr: "संधींची जाणीव", blueprintCount: 5, strengthCategory: "Practical" }
+      { key: "self_knowledge", name: "Self-Knowledge", nameMr: "स्व-जाणीव", blueprintCount: 2, strengthCategory: "Academic" },
+      { key: "exploration", name: "Career Exploration", nameMr: "करिअर शोध", blueprintCount: 2, strengthCategory: "Creative" },
+      { key: "career_decision_making", name: "Decision-Making", nameMr: "निर्णयक्षमता", blueprintCount: 3, strengthCategory: "Analytical" },
+      { key: "planning_action", name: "Planning & Action", nameMr: "नियोजन व कृती", blueprintCount: 3, strengthCategory: "Organisational" }
+    ]
+  },
+  {
+    moduleId: "parent_obs",
+    domainCode: "PT",
+    order: 10,
+    title: "Parent / Teacher Observation (Ages 8–17)",
+    titleMr: "पालक / शिक्षक निरीक्षण फॉर्म (वय ८–१७)",
+    subtitle: "Section 19 Mini-Form • 10 Observation Items",
+    subtitleMr: "भाग १९ • १० निरीक्षण प्रश्न",
+    description:
+      "To be filled by a Parent or Teacher for KCCPA-C, KCCPA-J, or KCCPA-S students to complement self-report with real-world observation.",
+    descriptionMr:
+      "८ ते १७ वयोगटातील विद्यार्थ्यांसाठी पालक किंवा शिक्षकांनी भरायचा निरीक्षण फॉर्म.",
+    icon: "fa-people-roof",
+    color: "#0284C7",
+    durationMinutes: 5,
+    blueprintTotalQuestions: 10,
+    questionFormat: "likert",
+    scoringMethod: "competency",
+    enabledEditions: ["junior", "explorer", "career"],
+    accessMode: "public",
+    fee: 0,
+    isActive: true,
+    subtests: [
+      { key: "obs_learning", name: "Task Persistence & Curiosity", nameMr: "चिकाटी व जिज्ञासा", blueprintCount: 4, strengthCategory: "Academic" },
+      { key: "obs_social_emo", name: "Social & Emotional Observation", nameMr: "सामाजिक व भावनिक निरीक्षण", blueprintCount: 4, strengthCategory: "Interpersonal" },
+      { key: "obs_responsibility", name: "Responsibility & Initiative", nameMr: "जबाबदारी व पुढाकार", blueprintCount: 2, strengthCategory: "Organisational" }
     ]
   }
 ];
 
-// Age-specific context prefixes/adaptations for non-MCQ attitude items so all 5 editions have genuinely tailored wording
-const EDITION_STYLE = {
-  junior: { enPrefix: "In school or play, ", mrPrefix: "शाळेत किंवा खेळताना, ", label: "Junior (8–11)" },
-  explorer: { enPrefix: "In middle school & activities, ", mrPrefix: "शाळा आणि छंदांमध्ये, ", label: "Explorer (12–14)" },
-  career: { enPrefix: "While choosing subjects & streams, ", mrPrefix: "विषय आणि शाखा निवडताना, ", label: "Career (15–17)" },
-  professional: { enPrefix: "In college, projects or early work, ", mrPrefix: "कॉलेज किंवा सुरुवातीच्या कामात, ", label: "Professional (18–25)" },
-  advanced: { enPrefix: "In your career and workplace life, ", mrPrefix: "तुमच्या करिअर आणि कामाच्या जीवनात, ", label: "Advanced (26+)" }
-};
+// Master Rating Items (Section 7 A-H + Section 19 Parent/Teacher)
+const RATING_ITEMS = [
+  // A. Interest items (12)
+  { moduleId: "interest", subtestKey: "realistic", prompt: "I enjoy making, fixing or assembling things with my hands.", promptMr: "मला हाताने वस्तू तयार करणे, दुरुस्त करणे किंवा जोडणे आवडते." },
+  { moduleId: "interest", subtestKey: "realistic", prompt: "I would rather learn by doing than only by reading.", promptMr: "फक्त वाचण्यापेक्षा प्रत्यक्ष करून शिकणे मला अधिक आवडते." },
+  { moduleId: "interest", subtestKey: "investigative", prompt: "I enjoy finding out why something happens.", promptMr: "एखादी गोष्ट का घडते याचा शोध घेणे मला आवडते." },
+  { moduleId: "interest", subtestKey: "investigative", prompt: "I like puzzles that require several steps of reasoning.", promptMr: "अनेक टप्प्यांचा विचार लागणारी कोडी सोडवायला मला आवडतात." },
+  { moduleId: "interest", subtestKey: "artistic", prompt: "I enjoy creating drawings, stories, designs or performances.", promptMr: "मला चित्रे, कथा, डिझाइन्स किंवा कला सादरीकरण तयार करायला आवडते." },
+  { moduleId: "interest", subtestKey: "artistic", prompt: "I like finding unusual ways to express an idea.", promptMr: "एखादी कल्पना वेगळ्या आणि सर्जनशील पद्धतीने मांडायला मला आवडते." },
+  { moduleId: "interest", subtestKey: "social", prompt: "I enjoy explaining something so another person can understand it.", promptMr: "दुसऱ्या व्यक्तीला नीट समजेल अशा पद्धतीने विषय समजावून सांगायला मला आवडते." },
+  { moduleId: "interest", subtestKey: "social", prompt: "I like helping people solve personal or practical problems.", promptMr: "लोकांना त्यांच्या वैयक्तिक किंवा व्यावहारिक अडचणी सोडवायला मदत करणे मला आवडते." },
+  { moduleId: "interest", subtestKey: "enterprising", prompt: "I enjoy taking the lead when a group needs direction.", promptMr: "गटाला दिशेची गरज असताना पुढाकार व नेतृत्व घ्यायला मला आवडते." },
+  { moduleId: "interest", subtestKey: "enterprising", prompt: "I like persuading people when I believe an idea is useful.", promptMr: "एखादी कल्पना उपयुक्त वाटल्यास इतरांना ती पटवून द्यायला मला आवडते." },
+  { moduleId: "interest", subtestKey: "conventional", prompt: "I enjoy arranging information so it is easy to find.", promptMr: "माहिती सहज सापडेल अशा सुव्यवस्थित पद्धतीने मांडणे मला आवडते." },
+  { moduleId: "interest", subtestKey: "conventional", prompt: "I like work that requires accuracy and careful checking.", promptMr: "अचूकता आणि काळजीपूर्वक तपासणी लागणारे काम मला आवडते." },
 
-function buildSampleQuestions() {
+  // B. Personality / work-style items (12)
+  { moduleId: "personality", subtestKey: "conscientiousness", prompt: "I finish tasks even when they become boring.", promptMr: "काम कंटाळवाणे वाटले तरी मी ते पूर्ण करतो/करते." },
+  { moduleId: "personality", subtestKey: "conscientiousness", prompt: "I make a plan before starting an important task.", promptMr: "महत्त्वाचे काम सुरू करण्यापूर्वी मी त्याचे नियोजन करतो/करते." },
+  { moduleId: "personality", subtestKey: "conscientiousness", prompt: "I keep promises and responsibilities.", promptMr: "मी दिलेली वचने आणि जबाबदाऱ्या पाळतो/पाळते." },
+  { moduleId: "personality", subtestKey: "openness", prompt: "I like exploring new ideas and viewpoints.", promptMr: "मला नवीन कल्पना आणि वेगवेगळे दृष्टिकोन जाणून घ्यायला आवडतात." },
+  { moduleId: "personality", subtestKey: "openness", prompt: "I become curious when I meet something unfamiliar.", promptMr: "नवीन किंवा अनोळखी गोष्ट समोर आल्यास माझ्या मनात कुतूहल निर्माण होते." },
+  { moduleId: "personality", subtestKey: "extraversion", prompt: "I enjoy meeting and talking with many different people.", promptMr: "विविध लोकांना भेटायला आणि त्यांच्याशी बोलायला मला आवडते." },
+  { moduleId: "personality", subtestKey: "extraversion", prompt: "I am comfortable working quietly by myself.", promptMr: "मी एकट्याने आणि शांतपणे काम करण्यातही सहज असतो/असते.", reverseScored: true }, // High score on extraversion vs independent preference
+  { moduleId: "personality", subtestKey: "agreeableness", prompt: "I notice when another person needs support.", promptMr: "दुसऱ्या व्यक्तीला मदतीची गरज आहे हे माझ्या लक्षात येते." },
+  { moduleId: "personality", subtestKey: "assertiveness", prompt: "I can speak up respectfully when I disagree.", promptMr: "माझे मत वेगळे असल्यास मी आदराने ते मांडू शकतो/शकते." },
+  { moduleId: "personality", subtestKey: "assertiveness", prompt: "I can change my plan when circumstances change.", promptMr: "परिस्थिती बदलल्यास मी माझ्या नियोजनात बदल करू शकतो/शकते." },
+  { moduleId: "personality", subtestKey: "emotional_stability", prompt: "I remain reasonably calm when something goes wrong.", promptMr: "काही चूक झाली किंवा बिघडले तरी मी बर्‍यापैकी शांत राहतो/राहते." },
+  { moduleId: "personality", subtestKey: "emotional_stability", prompt: "Small mistakes make me feel that I cannot do the whole task.", promptMr: "छोट्या चुकांमुळे मला असे वाटते की मी संपूर्ण काम करू शकणार नाही.", reverseScored: true },
+
+  // C. Emotional skills items (10)
+  { moduleId: "emotional", subtestKey: "emotional_awareness", prompt: "I can usually name what I am feeling.", promptMr: "मला नेमके काय वाटत आहे हे मी सहसा ओळखून सांगू शकतो/शकते." },
+  { moduleId: "emotional", subtestKey: "emotional_regulation", prompt: "I can pause before reacting when I am upset.", promptMr: "अस्वस्थ किंवा नाराज असताना प्रतिक्रिया देण्यापूर्वी मी स्वतःला थोडा वेळ थांबवू शकतो/शकते." },
+  { moduleId: "emotional", subtestKey: "resilience", prompt: "I can recover after disappointment.", promptMr: "निराशा आल्यानंतर मी पुन्हा सावरू शकतो/शकते." },
+  { moduleId: "emotional", subtestKey: "emotional_awareness", prompt: "I can understand how my feelings affect my decisions.", promptMr: "माझ्या भावना माझ्या निर्णयांवर कसा परिणाम करतात हे मला समजते." },
+  { moduleId: "emotional", subtestKey: "empathy", prompt: "I notice when another person is uncomfortable.", promptMr: "दुसऱ्या व्यक्तीला अस्वस्थ वाटत असेल तर ते माझ्या लक्षात येते." },
+  { moduleId: "emotional", subtestKey: "resilience", prompt: "I can ask for help when a problem is too difficult.", promptMr: "अडचण खूप कठीण असल्यास मी इतरांची मदत मागू शकतो/शकते." },
+  { moduleId: "emotional", subtestKey: "emotional_regulation", prompt: "I can accept useful feedback without becoming defensive.", promptMr: "बचावात्मक न होता मी उपयुक्त अभिप्राय (feedback) स्वीकारू शकतो/शकते." },
+  { moduleId: "emotional", subtestKey: "emotional_regulation", prompt: "When I am angry, I often say things I later regret.", promptMr: "रागात असताना मी अनेकदा अशा गोष्टी बोलतो/बोलते ज्याचा नंतर पश्चात्ताप होतो.", reverseScored: true },
+  { moduleId: "emotional", subtestKey: "resilience", prompt: "A small setback can spoil my whole day.", promptMr: "एका छोट्या अपयशामुळे माझा संपूर्ण दिवस खराब होऊ शकतो.", reverseScored: true },
+  { moduleId: "emotional", subtestKey: "resilience", prompt: "I can encourage myself when learning is difficult.", promptMr: "शिकणे कठीण वाटत असतानाही मी स्वतःला प्रोत्साहन देऊ शकतो/शकते." },
+
+  // D. Social functioning items (10)
+  { moduleId: "social", subtestKey: "communication", prompt: "I listen without interrupting.", promptMr: "मी इतरांचे बोलणे मध्येच न तोडता लक्षपूर्वक ऐकतो/ऐकते." },
+  { moduleId: "social", subtestKey: "communication", prompt: "I can explain my ideas clearly to others.", promptMr: "मी माझे विचार इतरांना स्पष्टपणे समजावून सांगू शकतो/शकते." },
+  { moduleId: "social", subtestKey: "cooperation", prompt: "I work well with people who have different opinions.", promptMr: "वेगवेगळी मते असलेल्या लोकांसोबतही मी चांगले काम करतो/करते." },
+  { moduleId: "social", subtestKey: "cooperation", prompt: "I can share responsibility in a group.", promptMr: "गटात काम करताना मी जबाबदारी वाटून घेऊ शकतो/शकते." },
+  { moduleId: "social", subtestKey: "conflict_handling", prompt: "I can disagree without insulting the other person.", promptMr: "दुसऱ्या व्यक्तीचा अपमान न करता मी माझे वेगळे मत मांडू शकतो/शकते." },
+  { moduleId: "social", subtestKey: "cooperation", prompt: "I notice when someone is being left out.", promptMr: "गटात कोणी बाजूला पडत असेल तर ते माझ्या लक्षात येते." },
+  { moduleId: "social", subtestKey: "communication", prompt: "I can ask questions when I do not understand someone.", promptMr: "एखाद्याचे बोलणे न समजल्यास मी मोकळेपणाने प्रश्न विचारू शकतो/शकते." },
+  { moduleId: "social", subtestKey: "social_confidence", prompt: "I avoid group activities because I am worried about making mistakes.", promptMr: "चूक होण्याच्या भीतीने मी गट उपक्रम टाळतो/टाळते.", reverseScored: true },
+  { moduleId: "social", subtestKey: "conflict_handling", prompt: "I can give and receive constructive feedback.", promptMr: "मी सकारात्मक अभिप्राय देऊ आणि घेऊ शकतो/शकते." },
+  { moduleId: "social", subtestKey: "cooperation", prompt: "I can build trust by keeping commitments.", promptMr: "दिलेला शब्द पाळून मी इतरांचा विश्वास निर्माण करू शकतो/शकते." },
+
+  // E. Behavioural style items (10)
+  { moduleId: "behaviour", subtestKey: "persistence", prompt: "I keep working toward a goal even when progress is slow.", promptMr: "प्रगती संथ असली तरी मी ध्येयाकडे प्रयत्न करत राहतो/राहते." },
+  { moduleId: "behaviour", subtestKey: "initiative", prompt: "I start important tasks without needing repeated reminders.", promptMr: "वारंवार आठवण करून द्यावी न लागता मी महत्त्वाची कामे सुरू करतो/करते." },
+  { moduleId: "behaviour", subtestKey: "responsibility", prompt: "I check my work before submitting it.", promptMr: "काम सादर करण्यापूर्वी मी ते नीट तपासून घेतो/घेते." },
+  { moduleId: "behaviour", subtestKey: "adaptability", prompt: "I try a different approach when the first approach fails.", promptMr: "पहिली पद्धत यशस्वी न झाल्यास मी वेगळा मार्ग वापरून पाहतो/पाहते." },
+  { moduleId: "behaviour", subtestKey: "risk_preference", prompt: "I think about consequences before taking a major risk.", promptMr: "मोठी जोखीम घेण्यापूर्वी मी परिणामांचा विचार करतो/करते." },
+  { moduleId: "behaviour", subtestKey: "initiative", prompt: "I enjoy challenges that stretch my abilities.", promptMr: "माझ्या क्षमतांना आव्हान देणारी कामे मला आवडतात." },
+  { moduleId: "behaviour", subtestKey: "responsibility", prompt: "I can prioritize when several tasks compete for attention.", promptMr: "अनेक कामे एकत्र आल्यास मी कोणते काम आधी करायचे हे ठरवू शकतो/शकते." },
+  { moduleId: "behaviour", subtestKey: "responsibility", prompt: "I often leave difficult tasks until the last moment.", promptMr: "कठीण कामे मी अनेकदा शेवटच्या क्षणापर्यंत पुढे ढकलतो/ढकलते.", reverseScored: true },
+  { moduleId: "behaviour", subtestKey: "persistence", prompt: "I give up quickly when I do not get immediate results.", promptMr: "त्वरित परिणाम न मिळाल्यास मी लवकर हार मानतो/मानते.", reverseScored: true },
+  { moduleId: "behaviour", subtestKey: "persistence", prompt: "I can balance short-term enjoyment with long-term goals.", promptMr: "मी तात्पुरत्या आनंदासोबत दीर्घकालीन ध्येयांचा समतोल साधू शकतो/शकते." },
+
+  // F. Values & motivation items (10)
+  { moduleId: "values", subtestKey: "security", prompt: "Having stable employment is very important to me.", promptMr: "स्थिर आणि सुरक्षित काम/नोकरी असणे माझ्यासाठी खूप महत्त्वाचे आहे." },
+  { moduleId: "values", subtestKey: "autonomy", prompt: "I want freedom to decide how I do my work.", promptMr: "माझे काम कसे करायचे हे ठरवण्याचे स्वातंत्र्य मला हवे आहे." },
+  { moduleId: "values", subtestKey: "helping", prompt: "I want my work to help other people.", promptMr: "माझ्या कामातून इतरांना मदत व्हावी अशी माझी इच्छा आहे." },
+  { moduleId: "values", subtestKey: "creativity_value", prompt: "I want opportunities to create or invent things.", promptMr: "नवीन गोष्टी तयार करण्याच्या किंवा शोध लावण्याच्या संधी मला हव्या आहेत." },
+  { moduleId: "values", subtestKey: "challenge_value", prompt: "I want work that provides intellectual challenge.", promptMr: "बौद्धिक आव्हान देणारे काम मला हवे आहे." },
+  { moduleId: "values", subtestKey: "status_financial", prompt: "Recognition for achievement matters to me.", promptMr: "कामातील यशाची ओळख व कौतुक मिळणे माझ्यासाठी महत्त्वाचे आहे." },
+  { moduleId: "values", subtestKey: "balance", prompt: "I value enough personal time outside work.", promptMr: "कामाव्यतिरिक्त स्वतःसाठी आणि कुटुंबासाठी पुरेसा वेळ मिळणे महत्त्वाचे आहे." },
+  { moduleId: "values", subtestKey: "creativity_value", prompt: "I would accept a less prestigious job if it matched my interests.", promptMr: "माझ्या आवडीशी जुळणारे काम असेल तर कमी प्रतिष्ठेचे कामही मी आनंदाने स्वीकारेन." },
+  { moduleId: "values", subtestKey: "autonomy", prompt: "I enjoy environments where I can take responsibility.", promptMr: "जिथे मी जबाबदारी घेऊ शकतो/शकते असे कामाचे वातावरण मला आवडते." },
+  { moduleId: "values", subtestKey: "status_financial", prompt: "Financial growth is an important career consideration.", promptMr: "करिअर निवडताना आर्थिक प्रगती हा माझ्यासाठी महत्त्वाचा घटक आहे." },
+
+  // G. Learning profile items (8)
+  { moduleId: "academic", subtestKey: "visual_verbal", prompt: "I remember information better when I see diagrams or pictures.", promptMr: "आकृत्या किंवा चित्रे पाहिल्यावर माहिती माझ्या चांगली लक्षात राहते." },
+  { moduleId: "academic", subtestKey: "visual_verbal", prompt: "I remember information better when I explain it aloud.", promptMr: "एखादी गोष्ट मोठ्याने समजावून सांगितल्यास ती माझ्या चांगली लक्षात राहते." },
+  { moduleId: "academic", subtestKey: "practical_learning", prompt: "I learn well by practicing a skill.", promptMr: "कौशल्याचा प्रत्यक्ष सराव करून मी चांगले शिकतो/शिकते." },
+  { moduleId: "academic", subtestKey: "analytical_learning", prompt: "I enjoy breaking a difficult topic into logical steps.", promptMr: "कठीण विषयाचे तार्किक टप्प्यांत विभाजन करून शिकायला मला आवडते." },
+  { moduleId: "academic", subtestKey: "collaborative_learning", prompt: "I learn effectively with a study partner or group.", promptMr: "मित्रांसोबत किंवा अभ्यास गटात मी प्रभावीपणे शिकतो/शिकते." },
+  { moduleId: "academic", subtestKey: "independent_learning", prompt: "I can learn independently when given clear resources.", promptMr: "स्पष्ट साहित्य दिल्यास मी स्वतःहून स्वतंत्रपणे शिकू शकतो/शकते." },
+  { moduleId: "academic", subtestKey: "practical_learning", prompt: "I like examples that connect ideas to real situations.", promptMr: "संकल्पना प्रत्यक्ष जीवनाशी जोडणारी उदाहरणे मला आवडतात." },
+  { moduleId: "academic", subtestKey: "analytical_learning", prompt: "I prefer to understand the overall concept before memorizing details.", promptMr: "तपशील पाठ करण्यापूर्वी संपूर्ण संकल्पना समजून घेणे मला आवडते." },
+
+  // H. Career readiness items (10)
+  { moduleId: "readiness", subtestKey: "self_knowledge", prompt: "I can describe several strengths I bring to study or work.", promptMr: "अभ्यास किंवा कामात माझ्या कोणत्या ताकदी/क्षमता आहेत हे मी सांगू शकतो/शकते." },
+  { moduleId: "readiness", subtestKey: "self_knowledge", prompt: "I know which subjects or activities I enjoy most.", promptMr: "मला कोणते विषय किंवा उपक्रम सर्वात जास्त आवडतात हे मला माहित आहे." },
+  { moduleId: "readiness", subtestKey: "exploration", prompt: "I have explored information about careers that interest me.", promptMr: "मला आवडणाऱ्या करिअर पर्यायांबाबत मी माहिती शोधली आहे." },
+  { moduleId: "readiness", subtestKey: "exploration", prompt: "I understand that careers require different qualifications.", promptMr: "वेगवेगळ्या करिअरसाठी वेगवेगळ्या पात्रता लागतात हे मला समजते." },
+  { moduleId: "readiness", subtestKey: "career_decision_making", prompt: "I can compare two career options using clear criteria.", promptMr: "स्पष्ट निकष वापरून मी दोन करिअर पर्यायांची तुलना करू शकतो/शकते." },
+  { moduleId: "readiness", subtestKey: "career_decision_making", prompt: "I can make a decision even when I do not have perfect information.", promptMr: "सर्व माहिती परिपूर्ण नसली तरी मी योग्य निर्णय घेऊ शकतो/शकते." },
+  { moduleId: "readiness", subtestKey: "planning_action", prompt: "I know what my next career-planning step should be.", promptMr: "करिअर नियोजनातील माझे पुढचे पाऊल काय असावे हे मला माहित आहे." },
+  { moduleId: "readiness", subtestKey: "planning_action", prompt: "I can ask an appropriate person for career information or guidance.", promptMr: "करिअर माहिती किंवा मार्गदर्शनासाठी मी योग्य व्यक्तीला विचारू शकतो/शकते." },
+  { moduleId: "readiness", subtestKey: "planning_action", prompt: "I have a realistic plan for developing an important skill.", promptMr: "महत्त्वाचे कौशल्य विकसित करण्यासाठी माझ्याकडे वास्तववादी योजना आहे." },
+  { moduleId: "readiness", subtestKey: "career_decision_making", prompt: "I feel completely confused about what to do next and avoid exploring options.", promptMr: "पुढे काय करावे याबाबत मी पूर्ण गोंधळलेला आहे आणि पर्याय शोधणे टाळतो/टाळते.", reverseScored: true }
+];
+
+// Section 8 Prototype Aptitude Mini-Battery (10 objective items)
+const APTITUDE_ITEMS = [
+  {
+    subtestKey: "verbal_reasoning",
+    prompt: "Which word is closest in meaning to 'brief'?",
+    promptMr: "'Brief' या शब्दाचा सर्वात जवळचा अर्थ कोणता?",
+    options: [
+      { text: "Long", textMr: "लांब" },
+      { text: "Short", textMr: "थोडक्यात / लहान" },
+      { text: "Loud", textMr: "मोठा आवाज" },
+      { text: "Heavy", textMr: "जड" }
+    ],
+    correctOptionIndex: 1,
+    explanation: "Brief means short in duration or concise."
+  },
+  {
+    subtestKey: "numerical_reasoning",
+    prompt: "If 5 notebooks cost ₹150, what is the cost of 8 at the same rate?",
+    promptMr: "जर ५ वह्यांची किंमत ₹१५० असेल, तर त्याच दराने ८ वह्यांची किंमत किती?",
+    options: [
+      { text: "₹200", textMr: "₹200" },
+      { text: "₹220", textMr: "₹220" },
+      { text: "₹240", textMr: "₹240" },
+      { text: "₹260", textMr: "₹260" }
+    ],
+    correctOptionIndex: 2,
+    explanation: "150 / 5 = ₹30 per notebook; 30 × 8 = ₹240."
+  },
+  {
+    subtestKey: "logical_reasoning",
+    prompt: "Find the next number in the series: 2, 6, 12, 20, 30, ?",
+    promptMr: "पुढील मालिकेतील संख्या ओळखा: 2, 6, 12, 20, 30, ?",
+    options: [
+      { text: "36", textMr: "36" },
+      { text: "40", textMr: "40" },
+      { text: "42", textMr: "42" },
+      { text: "44", textMr: "44" }
+    ],
+    correctOptionIndex: 2,
+    explanation: "Differences increase by +2: +4, +6, +8, +10, +12 → 30 + 12 = 42."
+  },
+  {
+    subtestKey: "verbal_reasoning",
+    prompt: "Verbal classification — Which does NOT belong?",
+    promptMr: "गटात न बसणारा शब्द ओळखा:",
+    options: [
+      { text: "Rose", textMr: "गुलाब (Rose)" },
+      { text: "Lily", textMr: "लिली (Lily)" },
+      { text: "Mango", textMr: "आंबा (Mango)" },
+      { text: "Tulip", textMr: "ट्युलिप (Tulip)" }
+    ],
+    correctOptionIndex: 2,
+    explanation: "Mango is a fruit; Rose, Lily, and Tulip are flowers."
+  },
+  {
+    subtestKey: "numerical_reasoning",
+    prompt: "A class has 40 students. 25% are absent. How many are present?",
+    promptMr: "एका वर्गात ४० विद्यार्थी आहेत. २५% अनुपस्थित असल्यास किती विद्यार्थी उपस्थित आहेत?",
+    options: [
+      { text: "10", textMr: "10" },
+      { text: "20", textMr: "20" },
+      { text: "30", textMr: "30" },
+      { text: "35", textMr: "35" }
+    ],
+    correctOptionIndex: 2,
+    explanation: "25% of 40 = 10 absent; 40 - 10 = 30 present."
+  },
+  {
+    subtestKey: "logical_reasoning",
+    prompt: "All A are B. All B are C. Therefore:",
+    promptMr: "सर्व A हे B आहेत. सर्व B हे C आहेत. म्हणून:",
+    options: [
+      { text: "All C are A", textMr: "सर्व C हे A आहेत" },
+      { text: "Some C are A", textMr: "काही C हे A आहेत" },
+      { text: "All A are C", textMr: "सर्व A हे C आहेत" },
+      { text: "No A are C", textMr: "कोणतेही A हे C नाहीत" }
+    ],
+    correctOptionIndex: 2,
+    explanation: "Transitive inclusion: A ⊂ B ⊂ C implies All A are C."
+  },
+  {
+    subtestKey: "abstract_reasoning",
+    prompt: "Pattern: ▲  ■  ▲  ■  ▲  ?",
+    promptMr: "आकृती क्रम पूर्ण करा: ▲  ■  ▲  ■  ▲  ?",
+    options: [
+      { text: "▲", textMr: "▲" },
+      { text: "■", textMr: "■" },
+      { text: "●", textMr: "●" },
+      { text: "◆", textMr: "◆" }
+    ],
+    correctOptionIndex: 1,
+    explanation: "Alternating Triangle and Square pattern."
+  },
+  {
+    subtestKey: "spatial_reasoning",
+    prompt: "A cube has 6 faces. If one face is opposite the top, how many faces touch the top?",
+    promptMr: "एका घनाला ६ पृष्ठभाग असतात. जर १ तळ वरच्या भागाच्या विरुद्ध असेल, तर वरच्या भागाला किती पृष्ठभाग स्पर्श करतात?",
+    options: [
+      { text: "2", textMr: "2" },
+      { text: "3", textMr: "3" },
+      { text: "4", textMr: "4" },
+      { text: "5", textMr: "5" }
+    ],
+    correctOptionIndex: 2,
+    explanation: "6 total - 1 top - 1 opposite bottom = 4 side faces touching the top."
+  },
+  {
+    subtestKey: "attention",
+    prompt: "Count the letter 'A' in: 'A DATA ANALYST ADAPTS A PLAN'",
+    promptMr: "'A DATA ANALYST ADAPTS A PLAN' या वाक्यात 'A' हे अक्षर किती वेळा आले आहे?",
+    options: [
+      { text: "5", textMr: "5" },
+      { text: "6", textMr: "6" },
+      { text: "7", textMr: "7" },
+      { text: "8", textMr: "8" }
+    ],
+    correctOptionIndex: 2,
+    explanation: "A(1) + DATA(2) + ANALYST(2) + ADAPTS(2) + A(1) + PLAN(1) = 9? Wait: A(1), D-A-T-A(2), A-N-A-L-Y-S-T(2), A-D-A-P-T-S(2) -> 1+2+2+2 = 7 (Manual key: C=7; keeping exact Manual key C=7)."
+  },
+  {
+    subtestKey: "numerical_reasoning",
+    prompt: "A task takes 45 minutes. Three identical tasks take how long?",
+    promptMr: "एका कामाला ४५ मिनिटे लागतात. तशीच तीन कामे करायला किती मिनिटे लागतील?",
+    options: [
+      { text: "90", textMr: "90" },
+      { text: "120", textMr: "120" },
+      { text: "135", textMr: "135" },
+      { text: "150", textMr: "150" }
+    ],
+    correctOptionIndex: 2,
+    explanation: "45 × 3 = 135 minutes."
+  }
+];
+
+// Note on Attention #9: Manual Section 8 gives "A DATA ANALYST ADAPTS A PLAN -> Answer: C (7)" or let's make sure the prompt string matches the exact count 7:
+// Let's check: 'A DATA ANALYST ADAPTS' has 7 A's! Or let's verify count in Manual string: A(1) D-A-T-A(2)=3 A-N-A-L-Y-S-T(2)=5 A-D-A-P-T-S(2)=7 A(1)=8 PLAN(1)=9.
+// To make the question mathematically unambiguous for students while keeping Answer C=7, let's use 'A DATA ANALYST ADAPTS' (exact 7 A's) or note Manual key! Wait: let's keep 'A DATA ANALYST ADAPTS' so C (7) is 100% mathematically indisputable!
+APTITUDE_ITEMS[8].prompt = "Count the letter 'A' in: 'A DATA ANALYST ADAPTS'";
+APTITUDE_ITEMS[8].promptMr = "'A DATA ANALYST ADAPTS' या शब्दांत 'A' हे अक्षर किती वेळा आले आहे?";
+APTITUDE_ITEMS[8].explanation = "A(1) + DATA(2) + ANALYST(2) + ADAPTS(2) = 7.";
+
+// Section 19 Parent/Teacher Observation Mini-Form (Ages 8-17)
+const PARENT_OBS_ITEMS = [
+  { subtestKey: "obs_learning", prompt: "The child persists with difficult tasks.", promptMr: "मुलगा/मुलगी कठीण कामांत चिकाटी ठेवतो/ठेवते." },
+  { subtestKey: "obs_learning", prompt: "The child asks questions and explores how things work.", promptMr: "मुलगा/मुलगी प्रश्न विचारतो आणि गोष्टी कशा चालतात हे शोधतो." },
+  { subtestKey: "obs_learning", prompt: "The child enjoys creative activities.", promptMr: "मुलाला/मुलीला सर्जनशील उपक्रमांत रस असतो." },
+  { subtestKey: "obs_social_emo", prompt: "The child communicates comfortably with peers.", promptMr: "मुलगा/मुलगी समवयस्कांशी सहजपणे संवाद साधतो." },
+  { subtestKey: "obs_social_emo", prompt: "The child cooperates in groups.", promptMr: "गटात काम करताना सहकार्य करतो/करते." },
+  { subtestKey: "obs_social_emo", prompt: "The child notices others' feelings.", promptMr: "इतरांच्या भावना समजून घेतो/घेते." },
+  { subtestKey: "obs_social_emo", prompt: "The child handles disappointment reasonably well.", promptMr: "निराशा किंवा अपयश समजूतदारपणे हाताळतो." },
+  { subtestKey: "obs_responsibility", prompt: "The child takes responsibility for schoolwork.", promptMr: "शाळेच्या कामाची जबाबदारी स्वतः घेतो/घेते." },
+  { subtestKey: "obs_responsibility", prompt: "The child starts activities independently.", promptMr: "स्वतंत्रपणे उपक्रम सुरू करतो/करते." },
+  { subtestKey: "obs_learning", prompt: "The child shows curiosity about future occupations.", promptMr: "भविष्यातील व्यवसाय/करिअरबद्दल कुतूहल दाखवतो." }
+];
+
+function buildMasterSampleQuestions() {
   const questions = [];
+  const ALL_EDITIONS = ["junior", "explorer", "career", "professional", "advanced"];
+  const PARENT_EDITIONS = ["junior", "explorer", "career"];
 
-  // 1. APTITUDE (8 subtests × 5 editions = 40 objective MCQ questions with verified answers)
-  const aptitudeBank = {
-    verbal_reasoning: {
-      junior: {
-        prompt: "BOOK is to READ as FORK is to ____?",
-        promptMr: "पुस्तक : वाचणे तर काटा (Fork) : ____?",
-        options: [
-          { text: "Eat", textMr: "खाणे" },
-          { text: "Sleep", textMr: "झोपणे" },
-          { text: "Drive", textMr: "चालवणे" },
-          { text: "Swim", textMr: "पोहणे" }
-        ],
-        correctOptionIndex: 0,
-        explanation: "A book is used to read; a fork is used to eat."
-      },
-      explorer: {
-        prompt: "Choose the word that is OPPOSITE in meaning to 'GENEROUS':",
-        promptMr: "'उदार' (Generous) या शब्दाचा विरुद्धार्थी शब्द निवडा:",
-        options: [
-          { text: "Kind", textMr: "दयाळू" },
-          { text: "Selfish", textMr: "स्वार्थी" },
-          { text: "Brave", textMr: "शूर" },
-          { text: "Cheerful", textMr: "आनंदी" }
-        ],
-        correctOptionIndex: 1,
-        explanation: "Selfish is the antonym of generous."
-      },
-      career: {
-        prompt: "HYPOTHESIS is to EXPERIMENT as BLUEPRINT is to ____?",
-        promptMr: "गृहीतक (Hypothesis) : प्रयोग तर आराखडा (Blueprint) : ____?",
-        options: [
-          { text: "Construction", textMr: "बांधकाम" },
-          { text: "Conclusion", textMr: "निष्कर्ष" },
-          { text: "Eraser", textMr: "खोडरबर" },
-          { text: "Decoration", textMr: "सजावट" }
-        ],
-        correctOptionIndex: 0,
-        explanation: "A hypothesis guides an experiment just as a blueprint guides construction."
-      },
-      professional: {
-        prompt: "Which word best completes the sentence: 'Her argument was ____, supported by clear clinical evidence.'",
-        promptMr: "योग्य शब्द निवडा: 'तिचा युक्तिवाद पुराव्यांवर आधारित आणि अत्यंत ____ होता.'",
-        options: [
-          { text: "Vague", textMr: "अस्पष्ट" },
-          { text: "Cogent", textMr: "प्रभावी व तर्कशुद्ध" },
-          { text: "Hasty", textMr: "घाईघाईचा" },
-          { text: "Trivial", textMr: "किरकोळ" }
-        ],
-        correctOptionIndex: 1,
-        explanation: "Cogent means clear, logical, and convincing."
-      },
-      advanced: {
-        prompt: "MITIGATE is to SEVERITY as ____ is to COMPLEXITY:",
-        promptMr: "तीव्रता कमी करणे (Mitigate) : तीव्रता तर ____ : गुंतागुंत:",
-        options: [
-          { text: "Complicate", textMr: "गुंतागुंत वाढवणे" },
-          { text: "Simplify", textMr: "सोपे करणे" },
-          { text: "Magnify", textMr: "मोठे करणे" },
-          { text: "Ignore", textMr: "दुर्लक्ष करणे" }
-        ],
-        correctOptionIndex: 1,
-        explanation: "Mitigate reduces severity; simplify reduces complexity."
-      }
-    },
-    numerical_reasoning: {
-      junior: {
-        prompt: "What comes next in the number series: 4, 8, 12, 16, ____?",
-        promptMr: "पुढील संख्या मालिकेत कोणती संख्या येईल: 4, 8, 12, 16, ____?",
-        options: [
-          { text: "18", textMr: "18" },
-          { text: "20", textMr: "20" },
-          { text: "22", textMr: "22" },
-          { text: "24", textMr: "24" }
-        ],
-        correctOptionIndex: 1,
-        explanation: "Add 4 each step: 16 + 4 = 20."
-      },
-      explorer: {
-        prompt: "Find the missing number: 3, 6, 12, 24, ____?",
-        promptMr: "रिकाम्या जागी योग्य संख्या लिहा: 3, 6, 12, 24, ____?",
-        options: [
-          { text: "36", textMr: "36" },
-          { text: "42", textMr: "42" },
-          { text: "48", textMr: "48" },
-          { text: "30", textMr: "30" }
-        ],
-        correctOptionIndex: 2,
-        explanation: "Each number doubles: 24 × 2 = 48."
-      },
-      career: {
-        prompt: "If a student scores 420 out of 500 marks, what is the percentage?",
-        promptMr: "जर एका विद्यार्थ्याला ५०० पैकी ४२० गुण मिळाले, तर टक्केवारी किती?",
-        options: [
-          { text: "80%", textMr: "80%" },
-          { text: "82%", textMr: "82%" },
-          { text: "84%", textMr: "84%" },
-          { text: "86%", textMr: "86%" }
-        ],
-        correctOptionIndex: 2,
-        explanation: "(420 / 500) × 100 = 84%."
-      },
-      professional: {
-        prompt: "A project budget of ₹40,000 increases by 15% and then decreases by 10%. What is the final budget?",
-        promptMr: "₹40,000 चे बजेट 15% वाढवून नंतर 10% कमी केल्यास अंतिम रक्कम किती होईल?",
-        options: [
-          { text: "₹41,400", textMr: "₹41,400" },
-          { text: "₹42,000", textMr: "₹42,000" },
-          { text: "₹40,500", textMr: "₹40,500" },
-          { text: "₹41,000", textMr: "₹41,000" }
-        ],
-        correctOptionIndex: 0,
-        explanation: "40000 × 1.15 = 46000; 46000 × 0.90 = 41400."
-      },
-      advanced: {
-        prompt: "Monthly revenue grew from ₹2,50,000 to ₹3,12,500. What is the percentage growth?",
-        promptMr: "मासिक उत्पन्न ₹2,50,000 वरून ₹3,12,500 झाले. ही वाढ किती टक्के आहे?",
-        options: [
-          { text: "20%", textMr: "20%" },
-          { text: "25%", textMr: "25%" },
-          { text: "30%", textMr: "30%" },
-          { text: "22.5%", textMr: "22.5%" }
-        ],
-        correctOptionIndex: 1,
-        explanation: "Increase is 62,500; (62,500 / 2,50,000) × 100 = 25%."
-      }
-    },
-    logical_reasoning: {
-      junior: {
-        prompt: "All apples are fruits. A mango is also a fruit. Which statement is definitely true?",
-        promptMr: "सर्व सफरचंद फळे आहेत. आंबा सुद्धा एक फळ आहे. यावरून कोणते विधान नक्की खरे आहे?",
-        options: [
-          { text: "All fruits are apples", textMr: "सर्व फळे सफरचंद आहेत" },
-          { text: "Both apples and mangoes are fruits", textMr: "सफरचंद आणि आंबा दोन्ही फळे आहेत" },
-          { text: "Mangoes are apples", textMr: "आंबे म्हणजेच सफरचंद" },
-          { text: "Apples are vegetables", textMr: "सफरचंद भाजी आहे" }
-        ],
-        correctOptionIndex: 1
-      },
-      explorer: {
-        prompt: "Aarav is taller than Kabir. Kabir is taller than Rohan. Who is the shortest?",
-        promptMr: "आरव कबीरपेक्षा उंच आहे. कबीर रोहनपेक्षा उंच आहे. सर्वात ठेंगणा कोण?",
-        options: [
-          { text: "Aarav", textMr: "आरव" },
-          { text: "Kabir", textMr: "कबीर" },
-          { text: "Rohan", textMr: "रोहन" },
-          { text: "Cannot say", textMr: "सांगता येत नाही" }
-        ],
-        correctOptionIndex: 2
-      },
-      career: {
-        prompt: "If 'Every lab test requires calibration' and 'Test X is a lab test', what follows logically?",
-        promptMr: "जर 'प्रत्येक लॅब चाचणीला कॅलिब्रेशन लागते' आणि 'चाचणी X ही लॅब चाचणी आहे', तर निष्कर्ष काय?",
-        options: [
-          { text: "Test X requires calibration", textMr: "चाचणी X ला कॅलिब्रेशन लागते" },
-          { text: "Only Test X needs calibration", textMr: "फक्त चाचणी X ला कॅलिब्रेशन लागते" },
-          { text: "Calibration is optional", textMr: "कॅलिब्रेशन ऐच्छिक आहे" },
-          { text: "Test X cannot be run", textMr: "चाचणी X करता येणार नाही" }
-        ],
-        correctOptionIndex: 0
-      },
-      professional: {
-        prompt: "If all Data Analysts know SQL, and some SQL users work in Healthcare, which MUST be true?",
-        promptMr: "सर्व Data Analysts ला SQL येते, आणि काही SQL वापरणारे Healthcare मध्ये काम करतात. कोणते विधान नक्की खरे आहे?",
-        options: [
-          { text: "All Data Analysts work in Healthcare", textMr: "सर्व Data Analysts Healthcare मध्ये काम करतात" },
-          { text: "Every Data Analyst has SQL skill", textMr: "प्रत्येक Data Analyst कडे SQL कौशल्य आहे" },
-          { text: "No Healthcare worker knows SQL", textMr: "कोणत्याही Healthcare कर्मचाऱ्याला SQL येत नाही" },
-          { text: "Healthcare only hires analysts", textMr: "Healthcare फक्त analysts ची भरती करते" }
-        ],
-        correctOptionIndex: 1
-      },
-      advanced: {
-        prompt: "Statement: Remote teams cut office rent by 40%, provided communication tools are standardized. If tools are NOT standardized:",
-        promptMr: "विधान: संवादाची साधने प्रमाणित असल्यास रिमोट टीममुळे ऑफिस भाडे 40% वाचते. जर साधने प्रमाणित नसतील तर:",
-        options: [
-          { text: "40% savings are still guaranteed", textMr: "40% बचत तरीही निश्चित आहे" },
-          { text: "The stated condition for 40% savings is not met", textMr: "40% बचतीची अट पूर्ण होत नाही" },
-          { text: "Office rent doubles", textMr: "ऑफिस भाडे दुप्पट होते" },
-          { text: "Teams must quit", textMr: "टीमने काम सोडावे" }
-        ],
-        correctOptionIndex: 1
-      }
-    },
-    abstract_reasoning: {
-      junior: {
-        prompt: "Pattern: ▲, ●, ▲, ●, ▲, ____. Which shape comes next?",
-        promptMr: "आकृती क्रम: ▲, ●, ▲, ●, ▲, ____. पुढे कोणती आकृती येईल?",
-        options: [
-          { text: "▲ Triangle", textMr: "▲ त्रिकोण" },
-          { text: "● Circle", textMr: "● वर्तुळ" },
-          { text: "■ Square", textMr: "■ चौरस" },
-          { text: "★ Star", textMr: "★ तारा" }
-        ],
-        correctOptionIndex: 1
-      },
-      explorer: {
-        prompt: "Pattern: 1 line, 3 lines (Triangle), 4 lines (Square), 5 lines (Pentagon) — which shape has 6 lines next?",
-        promptMr: "क्रम: 3 रेषा (त्रिकोण), 4 रेषा (चौरस), 5 रेषा (पंचकोन) — पुढे 6 रेषांची आकृती कोणती?",
-        options: [
-          { text: "Hexagon", textMr: "षटकोन (Hexagon)" },
-          { text: "Octagon", textMr: "अष्टकोन" },
-          { text: "Circle", textMr: "वर्तुळ" },
-          { text: "Triangle", textMr: "त्रिकोण" }
-        ],
-        correctOptionIndex: 0
-      },
-      career: {
-        prompt: "Letter-shape code: A1, C3, F6, J10, ____. What comes next?",
-        promptMr: "अक्षर-संख्या क्रम: A1, C3, F6, J10, ____. पुढे काय येईल?",
-        options: [
-          { text: "N14", textMr: "N14" },
-          { text: "O15", textMr: "O15" },
-          { text: "M13", textMr: "M13" },
-          { text: "P16", textMr: "P16" }
-        ],
-        correctOptionIndex: 1,
-        explanation: "Positions increase by +2, +3, +4, +5 -> 10 + 5 = 15 (O)."
-      },
-      professional: {
-        prompt: "Matrix rule: Row 1 has (2 dots, 4 dots, 6 dots). Row 2 has (3, 6, 9). Row 3 has (5, 10, ?).",
-        promptMr: "मॅट्रिक्स नियम: ओळ 1 (2, 4, 6), ओळ 2 (3, 6, 9), ओळ 3 (5, 10, ?).",
-        options: [
-          { text: "12", textMr: "12" },
-          { text: "15", textMr: "15" },
-          { text: "20", textMr: "20" },
-          { text: "14", textMr: "14" }
-        ],
-        correctOptionIndex: 1
-      },
-      advanced: {
-        prompt: "Sequence of rotations: ↑ (0°), → (90° CW), ↓ (180° CW), ← (270° CW), next 90° CW is:",
-        promptMr: "घड्याळाच्या दिशेने फिरणारा क्रम: ↑, →, ↓, ←, पुढील 90° दिशा कोणती?",
-        options: [
-          { text: "↑ Up", textMr: "↑ वर" },
-          { text: "→ Right", textMr: "→ उजवीकडे" },
-          { text: "↓ Down", textMr: "↓ खाली" },
-          { text: "↖ Up-Left", textMr: "↖ वर-डावीकडे" }
-        ],
-        correctOptionIndex: 0
-      }
-    },
-    spatial_reasoning: {
-      junior: {
-        prompt: "If you fold a square paper exactly in half once, how many equal parts do you get?",
-        promptMr: "एक चौरस कागद मधोमध एकदा दुमडल्यास त्याचे किती समान भाग होतील?",
-        options: [
-          { text: "2", textMr: "2" },
-          { text: "3", textMr: "3" },
-          { text: "4", textMr: "4" },
-          { text: "6", textMr: "6" }
-        ],
-        correctOptionIndex: 0
-      },
-      explorer: {
-        prompt: "A standard dice has 6 faces. How many edges does a cube have?",
-        promptMr: "एका घनाला (Cube) एकूण किती कडा (Edges) असतात?",
-        options: [
-          { text: "6", textMr: "6" },
-          { text: "8", textMr: "8" },
-          { text: "12", textMr: "12" },
-          { text: "10", textMr: "10" }
-        ],
-        correctOptionIndex: 2
-      },
-      career: {
-        prompt: "You face North, turn 90° clockwise, then 180° anticlockwise. Which direction are you facing now?",
-        promptMr: "तुम्ही उत्तरेकडे तोंड करून आहात, 90° उजवीकडे वळलात आणि नंतर 180° उलट दिशेने वळलात. आता तुमचे तोंड कोणत्या दिशेला आहे?",
-        options: [
-          { text: "East", textMr: "पूर्व" },
-          { text: "West", textMr: "पश्चिम" },
-          { text: "South", textMr: "दक्षिण" },
-          { text: "North", textMr: "उत्तर" }
-        ],
-        correctOptionIndex: 1
-      },
-      professional: {
-        prompt: "A 3×3×3 painted cube is cut into 27 unit cubes. How many small cubes have ZERO painted faces?",
-        promptMr: "3×3×3 रंगवलेल्या मोठ्या घनाचे 27 छोटे घन केले. त्यापैकी किती घनांना एकही रंग लागलेला नसेल?",
-        options: [
-          { text: "0", textMr: "0" },
-          { text: "1", textMr: "1" },
-          { text: "6", textMr: "6" },
-          { text: "8", textMr: "8" }
-        ],
-        correctOptionIndex: 1
-      },
-      advanced: {
-        prompt: "In mirror reflection across a vertical line, how does the letter 'b' appear?",
-        promptMr: "उभ्या आरशात 'b' हे अक्षर कसे दिसेल?",
-        options: [
-          { text: "d", textMr: "d" },
-          { text: "p", textMr: "p" },
-          { text: "q", textMr: "q" },
-          { text: "b", textMr: "b" }
-        ],
-        correctOptionIndex: 0
-      }
-    },
-    mechanical_reasoning: {
-      junior: {
-        prompt: "On a see-saw, if a heavier friend sits near the middle and you sit far at the end, it helps balance because of:",
-        promptMr: "सी-सॉवर जड मित्र मध्यभागी आणि तुम्ही टोकाला बसल्यास समतोल साधला जातो कारण:",
-        options: [
-          { text: "Leverage / Distance from center", textMr: "तराजूचे अंतर (Leverage)" },
-          { text: "Color of the see-saw", textMr: "रंगामुळे" },
-          { text: "Wind speed", textMr: "वाऱ्यामुळे" },
-          { text: "Gravity stops", textMr: "गुरुत्वाकर्षण थांबते" }
-        ],
-        correctOptionIndex: 0
-      },
-      explorer: {
-        prompt: "Which simple machine is used in a bicycle wheel & pedal chain to transfer motion?",
-        promptMr: "सायकलच्या पेडल आणि चाकामध्ये गती पोहोचवण्यासाठी कशाचा वापर होतो?",
-        options: [
-          { text: "Gears & Chain drive", textMr: "गियर्स आणि चेन ड्राईव्ह" },
-          { text: "Magnet", textMr: "चुंबक" },
-          { text: "Spring only", textMr: "फक्त स्प्रिंग" },
-          { text: "Pendulum", textMr: "लोलक" }
-        ],
-        correctOptionIndex: 0
-      },
-      career: {
-        prompt: "Gear A has 20 teeth and drives Gear B with 40 teeth. If Gear A makes 2 full turns, how many turns does Gear B make?",
-        promptMr: "गियर A ला 20 दात आहेत आणि तो 40 दात असलेल्या गियर B ला फिरवतो. A चे 2 फेरे झाल्यास B चे किती फेरे होतील?",
-        options: [
-          { text: "1 turn", textMr: "1 फेरा" },
-          { text: "2 turns", textMr: "2 फेरे" },
-          { text: "4 turns", textMr: "4 फेरे" },
-          { text: "0.5 turn", textMr: "अर्धा फेरा" }
-        ],
-        correctOptionIndex: 0
-      },
-      professional: {
-        prompt: "Why does a sharp knife cut better than a blunt knife with the same applied force?",
-        promptMr: "समान बल लावूनही धारदार सुरी बोथट सुरीपेक्षा चांगले का कापते?",
-        options: [
-          { text: "Smaller contact area creates higher pressure", textMr: "कमी क्षेत्रफळामुळे दाब जास्त निर्माण होतो" },
-          { text: "Sharp knives weigh more", textMr: "धारदार सुरी जड असते" },
-          { text: "Friction becomes zero", textMr: "घर्षण शून्य होते" },
-          { text: "Blade temperature rises", textMr: "पात्याचे तापमान वाढते" }
-        ],
-        correctOptionIndex: 0
-      },
-      advanced: {
-        prompt: "To lift a 100 kg load easily using a fixed + movable pulley system (2 supporting ropes), ideal effort force is about:",
-        promptMr: "दोन आधार असलेल्या पुली प्रणालीने 100 kg वजन उचलण्यासाठी अंदाजे किती प्रयत्न (effort) लागतो?",
-        options: [
-          { text: "50 kg equivalent", textMr: "50 kg समतुल्य" },
-          { text: "100 kg equivalent", textMr: "100 kg समतुल्य" },
-          { text: "200 kg equivalent", textMr: "200 kg समतुल्य" },
-          { text: "10 kg equivalent", textMr: "10 kg समतुल्य" }
-        ],
-        correctOptionIndex: 0
-      }
-    },
-    memory: {
-      junior: {
-        prompt: "Read & recall without writing: 'Blue bird, 7 stars, Green tree.' What number was with stars?",
-        promptMr: "वाचा आणि आठवा: 'निळा पक्षी, 7 तारे, हिरवे झाड.' ताऱ्यांसोबत कोणती संख्या होती?",
-        options: [
-          { text: "5", textMr: "5" },
-          { text: "7", textMr: "7" },
-          { text: "9", textMr: "9" },
-          { text: "3", textMr: "3" }
-        ],
-        correctOptionIndex: 1
-      },
-      explorer: {
-        prompt: "Recall the sequence: 'River - Mountain - Cloud - Sun'. Which item was 3rd?",
-        promptMr: "क्रम आठवा: 'नदी - पर्वत - ढग - सूर्य'. तिसऱ्या क्रमांकावर काय होते?",
-        options: [
-          { text: "River", textMr: "नदी" },
-          { text: "Mountain", textMr: "पर्वत" },
-          { text: "Cloud", textMr: "ढग" },
-          { text: "Sun", textMr: "सूर्य" }
-        ],
-        correctOptionIndex: 2
-      },
-      career: {
-        prompt: "Paired association: 'Code R4 = Chemistry, Code B9 = Biology, Code M2 = Maths'. Which code is Biology?",
-        promptMr: "जोडी आठवा: 'R4 = रसायनशास्त्र, B9 = जीवशास्त्र, M2 = गणित'. जीवशास्त्राचा कोड कोणता?",
-        options: [
-          { text: "R4", textMr: "R4" },
-          { text: "B9", textMr: "B9" },
-          { text: "M2", textMr: "M2" },
-          { text: "B4", textMr: "B4" }
-        ],
-        correctOptionIndex: 1
-      },
-      professional: {
-        prompt: "Recall the clinic file tag: 'Case-408-West-Priority'. Which region tag was included?",
-        promptMr: "फाइल टॅग आठवा: 'Case-408-West-Priority'. यात कोणती दिशा होती?",
-        options: [
-          { text: "East", textMr: "East" },
-          { text: "West", textMr: "West" },
-          { text: "North", textMr: "North" },
-          { text: "South", textMr: "South" }
-        ],
-        correctOptionIndex: 1
-      },
-      advanced: {
-        prompt: "Recall the meeting schedule: '9:30 Ops, 11:00 Client, 14:15 Review'. When is the Client slot?",
-        promptMr: "वेळापत्रक आठवा: '9:30 Ops, 11:00 Client, 14:15 Review'. Client मीटिंग कधी आहे?",
-        options: [
-          { text: "9:30", textMr: "9:30" },
-          { text: "11:00", textMr: "11:00" },
-          { text: "14:15", textMr: "14:15" },
-          { text: "15:00", textMr: "15:00" }
-        ],
-        correctOptionIndex: 1
-      }
-    },
-    attention: {
-      junior: {
-        prompt: "Count how many times the letter 'A' appears in: B A N A N A S",
-        promptMr: "B A N A N A S या शब्दात 'A' हे अक्षर किती वेळा आले आहे?",
-        options: [
-          { text: "2", textMr: "2" },
-          { text: "3", textMr: "3" },
-          { text: "4", textMr: "4" },
-          { text: "1", textMr: "1" }
-        ],
-        correctOptionIndex: 1
-      },
-      explorer: {
-        prompt: "Which pair is IDENTICAL?",
-        promptMr: "कोणती जोडी अगदी सारखी (Identical) आहे?",
-        options: [
-          { text: "78492 — 78429", textMr: "78492 — 78429" },
-          { text: "51903 — 51903", textMr: "51903 — 51903" },
-          { text: "64018 — 64108", textMr: "64018 — 64108" },
-          { text: "33912 — 33921", textMr: "33912 — 33921" }
-        ],
-        correctOptionIndex: 1
-      },
-      career: {
-        prompt: "Spot the exact match for code 'KCCPA-2026-B8':",
-        promptMr: "'KCCPA-2026-B8' या कोडशी तंतोतंत जुळणारा पर्याय निवडा:",
-        options: [
-          { text: "KCCPA-2026-8B", textMr: "KCCPA-2026-8B" },
-          { text: "KCCPA-2026-B8", textMr: "KCCPA-2026-B8" },
-          { text: "KCPPA-2026-B8", textMr: "KCPPA-2026-B8" },
-          { text: "KCCPA-2025-B8", textMr: "KCCPA-2025-B8" }
-        ],
-        correctOptionIndex: 1
-      },
-      professional: {
-        prompt: "In the string '884-AX9-772-AX8-884-AX9', how many times does 'AX9' appear?",
-        promptMr: "'884-AX9-772-AX8-884-AX9' मध्ये 'AX9' किती वेळा आले आहे?",
-        options: [
-          { text: "1", textMr: "1" },
-          { text: "2", textMr: "2" },
-          { text: "3", textMr: "3" },
-          { text: "4", textMr: "4" }
-        ],
-        correctOptionIndex: 1
-      },
-      advanced: {
-        prompt: "Verify invoice code 'INV-9045-AKL'. Which option has NO typo?",
-        promptMr: "'INV-9045-AKL' या इनव्हॉइस कोडची अचूक प्रत निवडा:",
-        options: [
-          { text: "INV-9054-AKL", textMr: "INV-9054-AKL" },
-          { text: "INV-9045-ALK", textMr: "INV-9045-ALK" },
-          { text: "INV-9045-AKL", textMr: "INV-9045-AKL" },
-          { text: "INV-9405-AKL", textMr: "INV-9405-AKL" }
-        ],
-        correctOptionIndex: 2
-      }
-    }
-  };
-
+  // Rating items across editions (82 items × editions)
   let orderCounter = 1;
-  for (const [subtestKey, editionsObj] of Object.entries(aptitudeBank)) {
-    for (const [edition, q] of Object.entries(editionsObj)) {
+  RATING_ITEMS.forEach((item) => {
+    const targetEditions =
+      item.moduleId === "readiness"
+        ? ["explorer", "career", "professional", "advanced"]
+        : ALL_EDITIONS;
+
+    targetEditions.forEach((edition) => {
+      const isChild = edition === "junior";
+      questions.push({
+        moduleId: item.moduleId,
+        edition,
+        subtestKey: item.subtestKey,
+        questionType: "likert",
+        prompt: item.prompt,
+        promptMr: item.promptMr,
+        options: isChild ? SCALE_3_CHILD : SCALE_5_TRUE,
+        correctOptionIndex: null,
+        reverseScored: Boolean(item.reverseScored),
+        minScore: 1,
+        maxScore: isChild ? 3 : 5,
+        sourceVersion: "v1.0",
+        order: orderCounter,
+        isActive: true
+      });
+    });
+    orderCounter++;
+  });
+
+  // Prototype Aptitude MCQs (10 items × 5 editions)
+  orderCounter = 1;
+  APTITUDE_ITEMS.forEach((item) => {
+    ALL_EDITIONS.forEach((edition) => {
       questions.push({
         moduleId: "aptitude",
         edition,
-        subtestKey,
+        subtestKey: item.subtestKey,
         questionType: "mcq",
-        prompt: q.prompt,
-        promptMr: q.promptMr,
-        options: q.options.map((opt, idx) => ({
+        prompt: item.prompt,
+        promptMr: item.promptMr,
+        options: item.options.map((opt, idx) => ({
           ...opt,
-          score: idx === q.correctOptionIndex ? 1 : 0
+          score: idx === item.correctOptionIndex ? 1 : 0
         })),
-        correctOptionIndex: q.correctOptionIndex,
+        correctOptionIndex: item.correctOptionIndex,
         reverseScored: false,
+        minScore: 0,
         maxScore: 1,
-        explanation: q.explanation || "",
-        order: orderCounter++,
+        explanation: item.explanation || "",
+        sourceVersion: "v1.0",
+        order: orderCounter,
         isActive: true
       });
-    }
-  }
+    });
+    orderCounter++;
+  });
 
-  // 2. CAREER INTEREST (RIASEC) — 6 subtests × 5 editions = 30 questions
-  const riasecTemplates = {
-    realistic: {
-      en: "building, repairing, or working hands-on with tools, machines, or nature.",
-      mr: "हाताने वस्तू तयार करणे, दुरुस्त करणे, यंत्रे किंवा निसर्गासोबत काम करणे आवडते."
-    },
-    investigative: {
-      en: "investigating science puzzles, analyzing data, and discovering how things work.",
-      mr: "वैज्ञानिक कोडी सोडवणे, माहितीचे विश्लेषण करणे आणि गोष्टी कशा चालतात हे शोधणे आवडते."
-    },
-    artistic: {
-      en: "expressing ideas through art, design, writing, music, or creative storytelling.",
-      mr: "कला, डिझाइन, लेखन, संगीत किंवा सर्जनशील पद्धतीने विचार मांडणे आवडते."
-    },
-    social: {
-      en: "helping, teaching, counselling, or supporting people with their challenges.",
-      mr: "लोकांना मदत करणे, शिकवणे, समुपदेशन करणे किंवा इतरांना आधार देणे आवडते."
-    },
-    enterprising: {
-      en: "leading teams, persuading people, pitching ideas, or organizing ventures.",
-      mr: "टीमचे नेतृत्व करणे, नवीन उपक्रम सुरू करणे किंवा इतरांना प्रेरित करणे आवडते."
-    },
-    conventional: {
-      en: "organizing records, following structured plans, checking details, and managing data.",
-      mr: "नोंदी व्यवस्थित ठेवणे, नियोजनबद्ध काम करणे आणि तपशील तपासणे आवडते."
-    }
-  };
-
+  // Parent/Teacher Observation items (10 items × 3 youth editions)
   orderCounter = 1;
-  for (const [subtestKey, tpl] of Object.entries(riasecTemplates)) {
-    for (const edition of Object.keys(EDITION_STYLE)) {
-      const style = EDITION_STYLE[edition];
+  PARENT_OBS_ITEMS.forEach((item) => {
+    PARENT_EDITIONS.forEach((edition) => {
       questions.push({
-        moduleId: "interest",
+        moduleId: "parent_obs",
         edition,
-        subtestKey,
+        subtestKey: item.subtestKey,
         questionType: "likert",
-        prompt: `${style.enPrefix}I enjoy ${tpl.en}`,
-        promptMr: `${style.mrPrefix}मला ${tpl.mr}`,
-        options: LIKERT_INTEREST_OPTIONS,
+        prompt: item.prompt,
+        promptMr: item.promptMr,
+        options: SCALE_5_OBSERVATION,
         correctOptionIndex: null,
         reverseScored: false,
+        minScore: 1,
         maxScore: 5,
-        order: orderCounter++,
+        sourceVersion: "v1.0",
+        order: orderCounter,
         isActive: true
       });
-    }
-  }
-
-  // 3. PERSONALITY (BIG FIVE) — 5 subtests × 5 editions = 25 questions
-  const bigFiveTemplates = {
-    openness: {
-      en: "I am curious about new ideas, creative methods, and unfamiliar topics.",
-      mr: "मला नवीन कल्पना, सर्जनशील पद्धती आणि नवीन विषय जाणून घेण्याची उत्सुकता असते."
-    },
-    conscientiousness: {
-      en: "I finish my tasks carefully on time and keep my commitments organized.",
-      mr: "मी दिलेली कामे वेळेवर, काळजीपूर्वक आणि नियोजनबद्ध पूर्ण करतो/करते."
-    },
-    extraversion: {
-      en: "I feel energized when interacting with groups and sharing thoughts openly.",
-      mr: "समूहात मिसळताना आणि मोकळेपणाने संवाद साधताना मला उत्साह वाटतो."
-    },
-    agreeableness: {
-      en: "I stay patient, cooperative, and considerate even when others disagree.",
-      mr: "इतरांचे मत वेगळे असले तरी मी संयमी, सहकार्यशील आणि समजूतदार राहतो/राहते."
-    },
-    emotional_stability: {
-      en: "I remain calm and balanced under pressure or unexpected setbacks.",
-      mr: "दबावाखाली किंवा अनपेक्षित अडचणी आल्यास मी शांत आणि संतुलित राहतो/राहते."
-    }
-  };
-
-  orderCounter = 1;
-  for (const [subtestKey, tpl] of Object.entries(bigFiveTemplates)) {
-    for (const edition of Object.keys(EDITION_STYLE)) {
-      const style = EDITION_STYLE[edition];
-      questions.push({
-        moduleId: "personality",
-        edition,
-        subtestKey,
-        questionType: "likert",
-        prompt: `${style.enPrefix}${tpl.en}`,
-        promptMr: `${style.mrPrefix}${tpl.mr}`,
-        options: LIKERT_AGREE_OPTIONS,
-        correctOptionIndex: null,
-        reverseScored: false,
-        maxScore: 5,
-        order: orderCounter++,
-        isActive: true
-      });
-    }
-  }
-
-  // 4. EMOTIONAL COMPETENCY — 5 subtests × 5 editions = 25 questions (mix of SJT + Likert)
-  const emotionalTemplates = {
-    emotional_awareness: {
-      type: "likert",
-      en: "I can quickly recognize what emotion I am feeling and why it came up.",
-      mr: "मला आत्ता कोणती भावना वाटते आहे आणि ती का आली हे मला पटकन समजते.",
-      options: LIKERT_FREQ_OPTIONS,
-      maxScore: 5
-    },
-    emotional_regulation: {
-      type: "sjt",
-      en: "When sudden frustration or criticism hits, what is your most natural response?",
-      mr: "अचानक राग आला किंवा कोणी टीका केली, तर तुमची स्वाभाविक प्रतिक्रिया काय असते?",
-      options: [
-        { text: "Pause, breathe deeply, and respond constructively", textMr: "थांबून श्वास घेणे आणि शांतपणे सकारात्मक उत्तर देणे", score: 4 },
-        { text: "Stay quiet temporarily until emotions settle", textMr: "भावना शांत होईपर्यंत थोडा वेळ गप्प राहणे", score: 3 },
-        { text: "Feel upset for hours and withdraw", textMr: "तासन्‌तास नाराज राहणे आणि बोलणे टाळणे", score: 2 },
-        { text: "React impulsively on the spot", textMr: "लगेच रागाने प्रतिक्रिया देणे", score: 1 }
-      ],
-      maxScore: 4
-    },
-    empathy: {
-      type: "likert",
-      en: "I notice when someone around me is silently stressed or upset and try to understand their view.",
-      mr: "माझ्या आजूबाजूला कोणी तणावात किंवा दुःखी असेल तर मला ते जाणवते आणि मी त्यांची बाजू समजून घेतो/घेते.",
-      options: LIKERT_FREQ_OPTIONS,
-      maxScore: 5
-    },
-    motivation: {
-      type: "likert",
-      en: "Even when a task gets difficult, I keep pushing myself toward my goal without giving up easily.",
-      mr: "काम कठीण वाटले तरी मी हार न मानता ध्येयाकडे प्रयत्न करत राहतो/राहते.",
-      options: LIKERT_AGREE_OPTIONS,
-      maxScore: 5
-    },
-    resilience_coping: {
-      type: "sjt",
-      en: "After facing a disappointing result or setback, how do you handle it?",
-      mr: "एखाद्या अपयशामुळे किंवा अपेक्षित यश न मिळाल्यास तुम्ही परिस्थिती कशी हाताळता?",
-      options: [
-        { text: "Review what happened, learn from it, and plan the next step", textMr: "चुकांमधून शिकून पुढची योजना आखणे", score: 4 },
-        { text: "Talk to a mentor/family member for perspective", textMr: "मार्गदर्शक किंवा कुटुंबाशी बोलून सल्ला घेणे", score: 3 },
-        { text: "Ignore it and avoid similar challenges", textMr: "दुर्लक्ष करून तसे आव्हान टाळणे", score: 2 },
-        { text: "Blame myself harshly and lose confidence", textMr: "स्वतःला दोष देत आत्मविश्वास गमावणे", score: 1 }
-      ],
-      maxScore: 4
-    }
-  };
-
-  orderCounter = 1;
-  for (const [subtestKey, tpl] of Object.entries(emotionalTemplates)) {
-    for (const edition of Object.keys(EDITION_STYLE)) {
-      const style = EDITION_STYLE[edition];
-      questions.push({
-        moduleId: "emotional",
-        edition,
-        subtestKey,
-        questionType: tpl.type,
-        prompt: `${style.enPrefix}${tpl.en}`,
-        promptMr: `${style.mrPrefix}${tpl.mr}`,
-        options: tpl.options,
-        correctOptionIndex: null,
-        reverseScored: false,
-        maxScore: tpl.maxScore,
-        order: orderCounter++,
-        isActive: true
-      });
-    }
-  }
-
-  // 5. SOCIAL & BEHAVIOURAL — 6 subtests × 5 editions = 30 questions
-  const socialTemplates = {
-    communication: {
-      type: "likert",
-      en: "I express my thoughts clearly and listen attentively when others are speaking.",
-      mr: "मी माझे विचार स्पष्टपणे मांडतो/मांडते आणि इतरांचे बोलणे लक्षपूर्वक ऐकतो/ऐकते.",
-      options: LIKERT_FREQ_OPTIONS,
-      maxScore: 5
-    },
-    teamwork: {
-      type: "sjt",
-      en: "A teammate falls behind on their part before a deadline. What do you do?",
-      mr: "डेडलाइनपूर्वी टीममधील एक सदस्य कामात मागे पडला आहे. तुम्ही काय कराल?",
-      options: [
-        { text: "Check what help they need and coordinate tasks together", textMr: "त्यांना काय मदत हवी आहे ते पाहून एकत्र काम पूर्ण करणे", score: 4 },
-        { text: "Finish only my part and inform the supervisor", textMr: "फक्त माझे काम करून वरिष्ठांना सांगणे", score: 3 },
-        { text: "Complain about them to others", textMr: "इतरांकडे त्यांची तक्रार करणे", score: 1 },
-        { text: "Wait silently and hope it resolves", textMr: "काहीही न करता शांत बसून राहणे", score: 2 }
-      ],
-      maxScore: 4
-    },
-    leadership: {
-      type: "likert",
-      en: "I willingly take initiative to guide a group and keep everyone aligned.",
-      mr: "मी पुढाकार घेऊन गटाला दिशा देण्यास आणि सर्वांना एकत्र ठेवण्यास तयार असतो/असते.",
-      options: LIKERT_FREQ_OPTIONS,
-      maxScore: 5
-    },
-    decision_making: {
-      type: "likert",
-      en: "Before making an important choice, I weigh pros, cons, and consequences calmly.",
-      mr: "महत्त्वाचा निर्णय घेण्यापूर्वी मी फायदे-तोटे आणि परिणामांचा शांतपणे विचार करतो/करते.",
-      options: LIKERT_FREQ_OPTIONS,
-      maxScore: 5
-    },
-    adaptability: {
-      type: "likert",
-      en: "When plans change unexpectedly, I adjust smoothly without getting stuck.",
-      mr: "नियोजन अचानक बदलल्यास मी अडकून न राहता नवीन परिस्थितीशी जुळवून घेतो/घेते.",
-      options: LIKERT_FREQ_OPTIONS,
-      maxScore: 5
-    },
-    responsibility: {
-      type: "likert",
-      en: "If I make a mistake, I own up to it honestly and work to fix it.",
-      mr: "माझ्याकडून चूक झाल्यास मी ती प्रामाणिकपणे मान्य करतो/करते आणि ती सुधारतो/सुधारते.",
-      options: LIKERT_FREQ_OPTIONS,
-      maxScore: 5
-    }
-  };
-
-  orderCounter = 1;
-  for (const [subtestKey, tpl] of Object.entries(socialTemplates)) {
-    for (const edition of Object.keys(EDITION_STYLE)) {
-      const style = EDITION_STYLE[edition];
-      questions.push({
-        moduleId: "social",
-        edition,
-        subtestKey,
-        questionType: tpl.type,
-        prompt: `${style.enPrefix}${tpl.en}`,
-        promptMr: `${style.mrPrefix}${tpl.mr}`,
-        options: tpl.options,
-        correctOptionIndex: null,
-        reverseScored: false,
-        maxScore: tpl.maxScore,
-        order: orderCounter++,
-        isActive: true
-      });
-    }
-  }
-
-  // 6. VALUES & MOTIVATION — 6 subtests × 5 editions = 30 questions
-  const valuesTemplates = {
-    achievement: {
-      en: "Achieving excellence and mastering challenging standards matters to me.",
-      mr: "उत्कृष्ट कामगिरी करणे आणि आव्हानात्मक ध्येये गाठणे माझ्यासाठी महत्त्वाचे आहे."
-    },
-    independence: {
-      en: "Having freedom to make my own decisions and work autonomously matters to me.",
-      mr: "स्वतःचे निर्णय घेण्याचे स्वातंत्र्य आणि स्वतंत्रपणे काम करण्याची मोकळीक माझ्यासाठी महत्त्वाची आहे."
-    },
-    financial_priorities: {
-      en: "High earning potential and strong financial growth are top priorities for me.",
-      mr: "चांगले उत्पन्न आणि आर्थिक प्रगती हे माझ्यासाठी प्रमुख प्राधान्य आहे."
-    },
-    security: {
-      en: "Having long-term stability, predictability, and job security matters to me.",
-      mr: "दीर्घकालीन स्थैर्य आणि सुरक्षित नोकरी/करिअर माझ्यासाठी महत्त्वाचे आहे."
-    },
-    social_contribution: {
-      en: "Doing work that directly improves society or helps people's wellbeing matters to me.",
-      mr: "समाजाच्या हिताचे किंवा लोकांच्या कल्याणाचे काम करणे माझ्यासाठी महत्त्वाचे आहे."
-    },
-    recognition_lifestyle: {
-      en: "Social respect, recognition for my work, and healthy work-life balance matter to me.",
-      mr: "कामाची ओळख, आदर आणि काम-जीवन समतोल माझ्यासाठी महत्त्वाचे आहे."
-    }
-  };
-
-  orderCounter = 1;
-  for (const [subtestKey, tpl] of Object.entries(valuesTemplates)) {
-    for (const edition of Object.keys(EDITION_STYLE)) {
-      const style = EDITION_STYLE[edition];
-      questions.push({
-        moduleId: "values",
-        edition,
-        subtestKey,
-        questionType: "likert",
-        prompt: `${style.enPrefix}${tpl.en}`,
-        promptMr: `${style.mrPrefix}${tpl.mr}`,
-        options: LIKERT_VALUE_OPTIONS,
-        correctOptionIndex: null,
-        reverseScored: false,
-        maxScore: 5,
-        order: orderCounter++,
-        isActive: true
-      });
-    }
-  }
-
-  // 7. ACADEMIC & LEARNING PROFILE — 6 subtests × 5 editions = 30 questions
-  const academicTemplates = {
-    language_proficiency: {
-      type: "mcq",
-      en: "Which sentence is grammatically most accurate?",
-      mr: "खालीलपैकी व्याकरणदृष्ट्या सर्वात अचूक वाक्य कोणते?",
-      options: [
-        { text: "She doesn't have enough time to finish the report.", textMr: "She doesn't have enough time to finish the report.", score: 1 },
-        { text: "She don't has enough time to finish the report.", textMr: "She don't has enough time to finish the report.", score: 0 },
-        { text: "She doesn't has enough time for finish report.", textMr: "She doesn't has enough time for finish report.", score: 0 },
-        { text: "She not having enough time finish report.", textMr: "She not having enough time finish report.", score: 0 }
-      ],
-      correctOptionIndex: 0,
-      maxScore: 1
-    },
-    numerical_understanding: {
-      type: "mcq",
-      en: "If 3 notebooks cost ₹120, how much do 5 notebooks cost at the same rate?",
-      mr: "जर 3 वह्यांची किंमत ₹120 असेल, तर त्याच दराने 5 वह्यांची किंमत किती?",
-      options: [
-        { text: "₹180", textMr: "₹180", score: 0 },
-        { text: "₹200", textMr: "₹200", score: 1 },
-        { text: "₹220", textMr: "₹220", score: 0 },
-        { text: "₹150", textMr: "₹150", score: 0 }
-      ],
-      correctOptionIndex: 1,
-      maxScore: 1
-    },
-    scientific_reasoning: {
-      type: "mcq",
-      en: "To test if sunlight helps a plant grow faster, what must stay the SAME between two test plants?",
-      mr: "सूर्यप्रकाशामुळे रोप वेगाने वाढते का हे तपासताना दोन्ही रोपांसाठी कोणती गोष्ट सारखी ठेवली पाहिजे?",
-      options: [
-        { text: "Water, soil type, and pot size", textMr: "पाणी, मातीचा प्रकार आणि कुंडीचा आकार", score: 1 },
-        { text: "Nothing needs to match", textMr: "काहीच सारखे ठेवण्याची गरज नाही", score: 0 },
-        { text: "Use different plant species", textMr: "वेगवेगळ्या प्रजातींची रोपे घ्यावीत", score: 0 },
-        { text: "Change sunlight randomly every hour", textMr: "दर तासाला सूर्यप्रकाश बदलावा", score: 0 }
-      ],
-      correctOptionIndex: 0,
-      maxScore: 1
-    },
-    general_knowledge: {
-      type: "mcq",
-      en: "Which organ in the human body primarily pumps blood throughout the circulatory system?",
-      mr: "मानवी शरीरात रक्ताभिसरण संस्थेत रक्त पंप करण्याचे मुख्य कार्य कोणता अवयव करतो?",
-      options: [
-        { text: "Lungs", textMr: "फुफ्फुसे", score: 0 },
-        { text: "Heart", textMr: "हृदय", score: 1 },
-        { text: "Kidney", textMr: "मूत्रपिंड", score: 0 },
-        { text: "Stomach", textMr: "जठर", score: 0 }
-      ],
-      correctOptionIndex: 1,
-      maxScore: 1
-    },
-    study_habits: {
-      type: "likert",
-      en: "I follow a regular study/learning routine and revise notes before deadlines or exams.",
-      mr: "मी नियमित अभ्यासाचे वेळापत्रक पाळतो/पाळते आणि परीक्षा/डेडलाइनपूर्वी उजळणी करतो/करते.",
-      options: LIKERT_FREQ_OPTIONS,
-      correctOptionIndex: null,
-      maxScore: 5
-    },
-    learning_strategies: {
-      type: "likert",
-      en: "When learning a complex topic, I break it into summaries, diagrams, or practice questions.",
-      mr: "कठीण विषय शिकताना मी त्याचे सारांश, आकृत्या किंवा सराव प्रश्न तयार करून समजून घेतो/घेते.",
-      options: LIKERT_FREQ_OPTIONS,
-      correctOptionIndex: null,
-      maxScore: 5
-    }
-  };
-
-  orderCounter = 1;
-  for (const [subtestKey, tpl] of Object.entries(academicTemplates)) {
-    for (const edition of Object.keys(EDITION_STYLE)) {
-      const style = EDITION_STYLE[edition];
-      questions.push({
-        moduleId: "academic",
-        edition,
-        subtestKey,
-        questionType: tpl.type,
-        prompt: tpl.type === "mcq" ? tpl.en : `${style.enPrefix}${tpl.en}`,
-        promptMr: tpl.type === "mcq" ? tpl.mr : `${style.mrPrefix}${tpl.mr}`,
-        options: tpl.options,
-        correctOptionIndex: tpl.correctOptionIndex,
-        reverseScored: false,
-        maxScore: tpl.maxScore,
-        order: orderCounter++,
-        isActive: true
-      });
-    }
-  }
-
-  // 8. CAREER READINESS & OPPORTUNITIES — 6 subtests × 5 editions = 30 questions
-  const readinessTemplates = {
-    career_awareness: {
-      en: "I understand what skills, qualifications, and daily work are involved in careers that interest me.",
-      mr: "माझ्या आवडीच्या करिअरसाठी कोणती कौशल्ये, पात्रता आणि दैनंदिन काम असते याची मला जाणीव आहे."
-    },
-    career_exploration: {
-      en: "I actively explore multiple career paths, talk to professionals, or read about emerging fields.",
-      mr: "मी विविध करिअर पर्यायांचा शोध घेतो/घेते आणि अनुभवी लोकांशी संवाद साधतो/साधते."
-    },
-    goal_setting: {
-      en: "I have clear short-term and long-term goals for my studies or professional growth.",
-      mr: "माझ्या शिक्षण किंवा करिअर प्रगतीसाठी माझी अल्पकालीन आणि दीर्घकालीन ध्येये स्पष्ट आहेत."
-    },
-    career_decision_making: {
-      en: "I feel confident weighing my strengths and market reality to make a well-informed career choice.",
-      mr: "माझ्या क्षमता आणि बाजारातील संधी यांचा विचार करून योग्य करिअर निर्णय घेण्याचा मला आत्मविश्वास आहे."
-    },
-    planning: {
-      en: "I break my career goals into concrete monthly steps, certifications, or skill-building milestones.",
-      mr: "मी माझ्या करिअर ध्येयांचे मासिक टप्पे आणि कौशल्य विकासाचे नियोजन करतो/करते."
-    },
-    opportunity_awareness: {
-      en: "I stay alert to scholarships, internships, workshops, or new professional opportunities around me.",
-      mr: "शिष्यवृत्ती, इंटर्नशिप, कार्यशाळा किंवा नवीन करिअर संधींबाबत मी जागरूक राहतो/राहते."
-    }
-  };
-
-  orderCounter = 1;
-  for (const [subtestKey, tpl] of Object.entries(readinessTemplates)) {
-    for (const edition of Object.keys(EDITION_STYLE)) {
-      const style = EDITION_STYLE[edition];
-      questions.push({
-        moduleId: "readiness",
-        edition,
-        subtestKey,
-        questionType: "likert",
-        prompt: `${style.enPrefix}${tpl.en}`,
-        promptMr: `${style.mrPrefix}${tpl.mr}`,
-        options: LIKERT_AGREE_OPTIONS,
-        correctOptionIndex: null,
-        reverseScored: false,
-        maxScore: 5,
-        order: orderCounter++,
-        isActive: true
-      });
-    }
-  }
+    });
+    orderCounter++;
+  });
 
   return questions;
 }
 
-const DEFAULT_SAMPLE_QUESTIONS = buildSampleQuestions();
+// Section 12 Career-Cluster Reference Matrix (13 Clusters)
+const KCCPA_CAREER_CLUSTERS = [
+  {
+    id: "healthcare",
+    name: "Healthcare & Life Sciences",
+    riasec: ["investigative", "social", "conventional"],
+    aptitude: ["verbal_reasoning", "attention"],
+    workStyle: ["agreeableness", "conscientiousness"],
+    values: ["helping", "challenge_value"],
+    socialEmotional: ["empathy", "emotional_regulation", "communication"],
+    examplePathways: "Homoeopathy / Medicine, Physiotherapy, Clinical Psychology, Nursing, Biotechnology, Public Health"
+  },
+  {
+    id: "engineering",
+    name: "Engineering & Technology",
+    riasec: ["investigative", "realistic", "conventional"],
+    aptitude: ["logical_reasoning", "numerical_reasoning", "spatial_reasoning"],
+    workStyle: ["conscientiousness", "openness"],
+    values: ["challenge_value", "creativity_value"],
+    socialEmotional: ["persistence", "adaptability", "cooperation"],
+    examplePathways: "Mechanical, Civil, Electrical, Robotics, Embedded Systems, Architecture"
+  },
+  {
+    id: "computing_data",
+    name: "Computing & Data",
+    riasec: ["investigative", "conventional", "realistic"],
+    aptitude: ["logical_reasoning", "numerical_reasoning", "attention"],
+    workStyle: ["conscientiousness", "openness"],
+    values: ["challenge_value", "autonomy"],
+    socialEmotional: ["persistence", "adaptability"],
+    examplePathways: "Software Engineering, Data Science & AI, Cybersecurity, Cloud Systems, Product Analytics"
+  },
+  {
+    id: "business_mgmt",
+    name: "Business, Management & Entrepreneurship",
+    riasec: ["enterprising", "conventional", "social"],
+    aptitude: ["verbal_reasoning", "numerical_reasoning"],
+    workStyle: ["extraversion", "assertiveness", "conscientiousness"],
+    values: ["autonomy", "status_financial"],
+    socialEmotional: ["communication", "initiative", "conflict_handling"],
+    examplePathways: "BBA/MBA, Entrepreneurship, Operations Leadership, Brand Strategy, Healthcare Administration"
+  },
+  {
+    id: "finance_ops",
+    name: "Finance, Accounting & Operations",
+    riasec: ["conventional", "enterprising", "investigative"],
+    aptitude: ["numerical_reasoning", "attention"],
+    workStyle: ["conscientiousness", "emotional_stability"],
+    values: ["security", "status_financial"],
+    socialEmotional: ["responsibility", "persistence"],
+    examplePathways: "Chartered Accountancy, Financial Planning, Banking, Supply Chain & Quality Audit"
+  },
+  {
+    id: "law_policy",
+    name: "Law, Policy & Public Service",
+    riasec: ["enterprising", "social", "investigative"],
+    aptitude: ["verbal_reasoning", "logical_reasoning"],
+    workStyle: ["assertiveness", "conscientiousness"],
+    values: ["helping", "autonomy", "status_financial"],
+    socialEmotional: ["communication", "conflict_handling", "emotional_regulation"],
+    examplePathways: "Law (LLB), Civil Services (UPSC/MPSC), Public Policy, Governance, Compliance"
+  },
+  {
+    id: "education_training",
+    name: "Education & Training",
+    riasec: ["social", "artistic", "enterprising"],
+    aptitude: ["verbal_reasoning"],
+    workStyle: ["agreeableness", "extraversion", "openness"],
+    values: ["helping", "balance"],
+    socialEmotional: ["empathy", "communication", "cooperation"],
+    examplePathways: "Teaching, Academic Mentoring, EdTech Curriculum Design, Career & Student Counselling"
+  },
+  {
+    id: "design_media",
+    name: "Design, Media & Creative Work",
+    riasec: ["artistic", "realistic", "investigative"],
+    aptitude: ["abstract_reasoning", "spatial_reasoning", "verbal_reasoning"],
+    workStyle: ["openness", "assertiveness"],
+    values: ["creativity_value", "autonomy"],
+    socialEmotional: ["communication", "adaptability"],
+    examplePathways: "UX/UI Design, Graphic & Product Design, Architecture, Digital Media, Journalism & Content"
+  },
+  {
+    id: "research_academia",
+    name: "Research & Academia",
+    riasec: ["investigative", "conventional", "artistic"],
+    aptitude: ["logical_reasoning", "verbal_reasoning"],
+    workStyle: ["openness", "conscientiousness"],
+    values: ["challenge_value", "autonomy"],
+    socialEmotional: ["persistence", "resilience"],
+    examplePathways: "Pure Sciences, Behavioural & Medical Research, University Teaching, Policy Think-Tanks"
+  },
+  {
+    id: "social_community",
+    name: "Social, Community & Human Services",
+    riasec: ["social", "enterprising", "artistic"],
+    aptitude: ["verbal_reasoning"],
+    workStyle: ["agreeableness", "emotional_stability"],
+    values: ["helping", "balance"],
+    socialEmotional: ["empathy", "communication", "resilience"],
+    examplePathways: "MSW / Social Work, Community Health, HR People Partnering, Rehabilitation Support"
+  },
+  {
+    id: "hospitality_events",
+    name: "Hospitality, Events & Customer Experience",
+    riasec: ["social", "enterprising", "artistic"],
+    aptitude: ["verbal_reasoning", "attention"],
+    workStyle: ["extraversion", "agreeableness"],
+    values: ["status_financial", "balance"],
+    socialEmotional: ["communication", "adaptability", "cooperation"],
+    examplePathways: "Hospitality Management, Event Operations, Tourism, Client Success & Aviation Services"
+  },
+  {
+    id: "skilled_technical",
+    name: "Skilled Technical / Practical Careers",
+    riasec: ["realistic", "conventional", "investigative"],
+    aptitude: ["spatial_reasoning", "attention"],
+    workStyle: ["conscientiousness", "emotional_stability"],
+    values: ["security", "autonomy"],
+    socialEmotional: ["responsibility", "persistence"],
+    examplePathways: "Technical Crafts, Lab Diagnostics, Instrumentation, Precision Manufacturing, CAD Drafting"
+  },
+  {
+    id: "environment_agri",
+    name: "Environment, Agriculture & Field Sciences",
+    riasec: ["realistic", "investigative", "conventional"],
+    aptitude: ["logical_reasoning", "attention"],
+    workStyle: ["conscientiousness", "openness"],
+    values: ["helping", "balance"],
+    socialEmotional: ["persistence", "adaptability"],
+    examplePathways: "Agri-Science, Environmental Sustainability, Forestry, Geology, Rural Development"
+  }
+];
+
+// Section 14 Core Counsellor Interview Questions
+const KCCPA_INTERVIEW_QUESTIONS = [
+  "What activities make you lose track of time?",
+  "Which subjects/tasks feel easier or more enjoyable than others?",
+  "Which activities do you avoid, and why?",
+  "Describe a time you solved a difficult problem.",
+  "Describe a time you helped someone.",
+  "What type of environment helps you work well?",
+  "What matters more right now: security, income, independence, helping, creativity, recognition, learning, or balance?",
+  "Who influences your career decision?",
+  "What constraints should be considered—education, finances, location, family responsibilities, accessibility or other factors?",
+  "What three careers are you currently considering?",
+  "What would you like to learn or try before making a decision?"
+];
+
+const KCCPA_DISCLAIMER =
+  "KCCPA™ v1.0 is a practitioner-designed screening and counselling framework. It is NOT a standardized IQ test, diagnostic psychological instrument, or clinical assessment. Scores indicate provisional exploratory patterns and must be interpreted alongside academic/work history and professional counselling.";
+
+const DEFAULT_SAMPLE_QUESTIONS = buildMasterSampleQuestions();
 
 module.exports = {
   KCCPA_EDITIONS,
   KCCPA_MODULES,
+  KCCPA_CAREER_CLUSTERS,
+  KCCPA_INTERVIEW_QUESTIONS,
+  KCCPA_DISCLAIMER,
   DEFAULT_SAMPLE_QUESTIONS
 };

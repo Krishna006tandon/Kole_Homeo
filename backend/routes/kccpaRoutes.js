@@ -3,7 +3,14 @@ const AssessmentTest = require("../models/AssessmentTest");
 const AssessmentQuestion = require("../models/AssessmentQuestion");
 const AssessmentSubmission = require("../models/AssessmentSubmission");
 const AssessmentAssignment = require("../models/AssessmentAssignment");
-const { KCCPA_EDITIONS, KCCPA_MODULES, DEFAULT_SAMPLE_QUESTIONS } = require("../kccpaSeed");
+const {
+  KCCPA_EDITIONS,
+  KCCPA_MODULES,
+  KCCPA_CAREER_CLUSTERS,
+  KCCPA_INTERVIEW_QUESTIONS,
+  KCCPA_DISCLAIMER,
+  DEFAULT_SAMPLE_QUESTIONS
+} = require("../kccpaSeed");
 
 const router = express.Router();
 
@@ -14,15 +21,6 @@ const RIASEC_LETTER = {
   social: "S",
   enterprising: "E",
   conventional: "C"
-};
-
-const RIASEC_CAREERS = {
-  R: ["Engineering & Robotics", "Architecture & Civil Design", "Physiotherapy & Sports Science", "Aviation / Technical Operations"],
-  I: ["Medicine & Homoeopathy / Research", "Data Science & AI", "Biotechnology & Life Sciences", "Psychology & Clinical Research"],
-  A: ["UX/UI & Product Design", "Architecture & Interior Design", "Media, Content & Journalism", "Fine Arts & Performing Arts"],
-  S: ["Clinical Psychology & Counselling", "Teaching & EdTech Mentoring", "Healthcare & Nursing", "Social Work & HR People Partnering"],
-  E: ["Business Management & Entrepreneurship", "Law & Corporate Strategy", "Marketing & Brand Leadership", "Healthcare Administration"],
-  C: ["Chartered Accountancy & Finance", "Operations & Supply Chain", "Quality Assurance & Compliance", "Banking & Financial Analytics"]
 };
 
 const STRENGTH_CATEGORIES = [
@@ -36,64 +34,221 @@ const STRENGTH_CATEGORIES = [
   "Academic"
 ];
 
-function computeCareerSuggestions({ edition, riasecCode, strengthsProfile }) {
-  const suggestions = new Set();
-  if (riasecCode) {
-    for (const ch of riasecCode.slice(0, 2)) {
-      (RIASEC_CAREERS[ch] || []).slice(0, 2).forEach((s) => suggestions.add(s));
-    }
-  }
-
-  const sortedStrengths = Object.entries(strengthsProfile || {})
-    .filter(([, val]) => typeof val === "number" && val > 0)
-    .sort((a, b) => b[1] - a[1]);
-
-  if (sortedStrengths.length > 0) {
-    const top = sortedStrengths[0][0];
-    if (top === "Analytical") suggestions.add("STEM, Research, Analytics & Problem-Solving Tracks");
-    if (top === "Creative") suggestions.add("Design, Media, Innovation & Creative Problem-Solving");
-    if (top === "Interpersonal") suggestions.add("Counselling, Healthcare, Education & People Leadership");
-    if (top === "Leadership") suggestions.add("Management, Entrepreneurship & Team Coordination");
-    if (top === "Communication") suggestions.add("Law, Public Speaking, Journalism & Client Advisory");
-    if (top === "Practical") suggestions.add("Applied Technology, Clinical Practice & Field Operations");
-    if (top === "Organisational") suggestions.add("Finance, Project Management & Administration");
-    if (top === "Academic") suggestions.add("Higher Studies, Competitive Exams & Research Fellowships");
-  }
-
-  if (edition === "junior") {
-    return [
-      "Encourage hands-on curiosity clubs, reading, puzzles & creative projects",
-      ...Array.from(suggestions).slice(0, 3)
-    ];
-  }
-  if (edition === "explorer") {
-    return [
-      "Explore school Olympiads, hobby workshops & foundational subject strengths",
-      ...Array.from(suggestions).slice(0, 3)
-    ];
-  }
-  return Array.from(suggestions).slice(0, 5);
+function getProvisionalBand(pct) {
+  if (pct >= 80) return "Very High";
+  if (pct >= 60) return "High";
+  if (pct >= 40) return "Moderate";
+  if (pct >= 20) return "Low";
+  return "Very Low";
 }
 
-// Seed KCCPA modules & sample questions if empty
+function normalizedPct(earned, minPossible, maxPossible) {
+  const span = maxPossible - minPossible;
+  if (span <= 0) return 0;
+  return Math.max(0, Math.min(100, Math.round(((earned - minPossible) / span) * 100)));
+}
+
+function avgSubtestPct(subtestScores, keys) {
+  const vals = keys
+    .map((k) => subtestScores[k]?.percentage)
+    .filter((v) => typeof v === "number");
+  if (vals.length === 0) return null;
+  return vals.reduce((a, b) => a + b, 0) / vals.length;
+}
+
+// Section 12 Transparent 100-Point Career Cluster Compatibility Engine
+function computeCareerClusters({ subtestScores, moduleScores }) {
+  const readinessAvg = moduleScores.readiness?.percentage ?? null;
+
+  const ranked = KCCPA_CAREER_CLUSTERS.map((cluster) => {
+    let availableMax = 0;
+    let earnedPoints = 0;
+
+    // Step 1 — Interest fit (0–30)
+    const intAvg = avgSubtestPct(subtestScores, cluster.riasec);
+    const interestFit = intAvg !== null ? Math.round((intAvg / 100) * 30) : null;
+    if (interestFit !== null) {
+      earnedPoints += interestFit;
+      availableMax += 30;
+    }
+
+    // Step 2 — Aptitude fit (0–25)
+    const aptAvg = avgSubtestPct(subtestScores, cluster.aptitude);
+    const insufficientAptitude = aptAvg === null;
+    const aptitudeFit = aptAvg !== null ? Math.round((aptAvg / 100) * 25) : null;
+    if (aptitudeFit !== null) {
+      earnedPoints += aptitudeFit;
+      availableMax += 25;
+    }
+
+    // Step 3 — Work-style fit (0–15)
+    const workAvg = avgSubtestPct(subtestScores, cluster.workStyle);
+    const workStyleFit = workAvg !== null ? Math.round((workAvg / 100) * 15) : null;
+    if (workStyleFit !== null) {
+      earnedPoints += workStyleFit;
+      availableMax += 15;
+    }
+
+    // Step 4 — Values fit (0–10)
+    const valAvg = avgSubtestPct(subtestScores, cluster.values);
+    const valuesFit = valAvg !== null ? Math.round((valAvg / 100) * 10) : null;
+    if (valuesFit !== null) {
+      earnedPoints += valuesFit;
+      availableMax += 10;
+    }
+
+    // Step 5 — Social/emotional/behaviour demands (0–10)
+    const seAvg = avgSubtestPct(subtestScores, cluster.socialEmotional);
+    const socialEmotionalFit = seAvg !== null ? Math.round((seAvg / 100) * 10) : null;
+    if (socialEmotionalFit !== null) {
+      earnedPoints += socialEmotionalFit;
+      availableMax += 10;
+    }
+
+    // Step 6 — Readiness (0–10)
+    const readinessFit = readinessAvg !== null ? Math.round((readinessAvg / 100) * 10) : null;
+    if (readinessFit !== null) {
+      earnedPoints += readinessFit;
+      availableMax += 10;
+    }
+
+    const index = availableMax > 0 ? Math.round((earnedPoints / availableMax) * 100) : 0;
+
+    return {
+      id: cluster.id,
+      name: cluster.name,
+      examplePathways: cluster.examplePathways,
+      index,
+      earnedPoints,
+      availableMax,
+      interestFit,
+      aptitudeFit,
+      insufficientAptitude,
+      workStyleFit,
+      valuesFit,
+      socialEmotionalFit,
+      readinessFit
+    };
+  });
+
+  ranked.sort((a, b) => b.index - a.index);
+  return ranked.slice(0, 6);
+}
+
+// Section 13 Response Validity & Quality Flags
+function computeValidityFlags({ scoredAnswers, qMap, durationSeconds, totalPresented }) {
+  const answeredCount = scoredAnswers.length;
+  const ratingAnswers = scoredAnswers.filter((a) => qMap.get(a.questionId)?.questionType !== "mcq");
+  const ratingCount = ratingAnswers.length;
+
+  const avgSecondsPerItem = answeredCount > 0 && durationSeconds > 0
+    ? Number((durationSeconds / answeredCount).toFixed(1))
+    : null;
+
+  const rapidCompletion = Boolean(answeredCount >= 10 && avgSecondsPerItem !== null && avgSecondsPerItem < 2.0);
+
+  let straightLineRatio = 0;
+  if (ratingCount > 0) {
+    const freq = {};
+    ratingAnswers.forEach((a) => {
+      freq[a.selectedIndex] = (freq[a.selectedIndex] || 0) + 1;
+    });
+    const maxFreq = Math.max(...Object.values(freq));
+    straightLineRatio = Math.round((maxFreq / ratingCount) * 100);
+  }
+  const straightLineWarning = Boolean(ratingCount >= 10 && straightLineRatio >= 85);
+
+  const missingCount = totalPresented && totalPresented > answeredCount ? totalPresented - answeredCount : 0;
+
+  const flags = [];
+  if (rapidCompletion) {
+    flags.push(`Rapid completion (${avgSecondsPerItem}s/item). Recommend verifying careful reading during counselling.`);
+  }
+  if (straightLineWarning) {
+    flags.push(`High straight-line responding (${straightLineRatio}% identical rating choices). Review response pattern with client.`);
+  }
+  if (missingCount > 0) {
+    flags.push(`${missingCount} presented item(s) left unanswered.`);
+  }
+
+  return {
+    answeredCount,
+    ratingCount,
+    missingCount,
+    durationSeconds,
+    avgSecondsPerItem,
+    rapidCompletion,
+    straightLineRatio,
+    straightLineWarning,
+    status: flags.length > 0 ? "Review Recommended" : "Valid",
+    flags
+  };
+}
+
+// Remove exact duplicate questions
+async function deduplicateExactQuestions() {
+  const all = await AssessmentQuestion.find({}, "_id moduleId edition subtestKey prompt").sort({ createdAt: 1, _id: 1 });
+  const seen = new Set();
+  const duplicateIds = [];
+  for (const doc of all) {
+    const key = `${doc.moduleId}|${doc.edition}|${doc.subtestKey}|${(doc.prompt || "").trim()}`;
+    if (seen.has(key)) {
+      duplicateIds.push(doc._id);
+    } else {
+      seen.add(key);
+    }
+  }
+  if (duplicateIds.length > 0) {
+    await AssessmentQuestion.deleteMany({ _id: { $in: duplicateIds } });
+    console.log(`Removed ${duplicateIds.length} duplicate KCCPA question(s) from MongoDB`);
+  }
+  return duplicateIds.length;
+}
+
+// Seed or auto-upgrade to KCCPA v1.0 Master Bank (singleton lock)
+let seedKccpaPromise = null;
 async function seedKccpaIfEmpty() {
-  try {
-    const modCount = await AssessmentTest.countDocuments();
-    if (modCount === 0) {
-      await AssessmentTest.insertMany(KCCPA_MODULES);
-      console.log("Seeded 8 KCCPA assessment modules into MongoDB");
+  if (seedKccpaPromise) return seedKccpaPromise;
+  seedKccpaPromise = (async () => {
+    try {
+      // Ensure all 10 v1.0 modules exist and carry updated domainCode / subtests
+      for (const modDef of KCCPA_MODULES) {
+        const existing = await AssessmentTest.findOne({ moduleId: modDef.moduleId });
+        if (!existing) {
+          await AssessmentTest.create(modDef);
+        } else {
+          existing.domainCode = modDef.domainCode;
+          existing.order = modDef.order;
+          existing.title = modDef.title;
+          existing.titleMr = modDef.titleMr;
+          existing.subtitle = modDef.subtitle;
+          existing.subtitleMr = modDef.subtitleMr;
+          existing.description = modDef.description;
+          existing.descriptionMr = modDef.descriptionMr;
+          existing.blueprintTotalQuestions = modDef.blueprintTotalQuestions;
+          existing.subtests = modDef.subtests;
+          existing.updatedAt = new Date();
+          await existing.save();
+        }
+      }
+
+      // Auto-upgrade uncustomized pre-v1 sample bank to KCCPA v1.0 Master Bank
+      const v1Count = await AssessmentQuestion.countDocuments({ sourceVersion: "v1.0" });
+      if (v1Count === 0) {
+        await AssessmentQuestion.deleteMany({ sourceVersion: { $ne: "custom" } });
+        await AssessmentQuestion.insertMany(DEFAULT_SAMPLE_QUESTIONS);
+        console.log(`Seeded ${DEFAULT_SAMPLE_QUESTIONS.length} KCCPA v1.0 bilingual master items into MongoDB`);
+      } else {
+        await deduplicateExactQuestions();
+      }
+    } catch (err) {
+      console.warn("KCCPA seed warning:", err.message);
     }
-    const qCount = await AssessmentQuestion.countDocuments();
-    if (qCount === 0) {
-      await AssessmentQuestion.insertMany(DEFAULT_SAMPLE_QUESTIONS);
-      console.log(`Seeded ${DEFAULT_SAMPLE_QUESTIONS.length} bilingual KCCPA sample questions into MongoDB`);
-    }
-  } catch (err) {
-    console.warn("KCCPA seed warning:", err.message);
-  }
+  })();
+  return seedKccpaPromise;
 }
 
-// GET /api/kccpa/config — Editions, Modules & per-edition question counts
+// GET /api/kccpa/config — Editions, Modules, Interview Questions & Disclaimer
 router.get("/config", async (req, res) => {
   res.set("Cache-Control", "no-store, no-cache, must-revalidate, private");
   try {
@@ -101,7 +256,6 @@ router.get("/config", async (req, res) => {
     const filter = includeInactive ? {} : { isActive: true };
     const modules = await AssessmentTest.find(filter).sort({ order: 1 });
 
-    // Aggregate active question counts per moduleId + edition
     const qMatch = includeInactive ? {} : { isActive: true };
     const countsAgg = await AssessmentQuestion.aggregate([
       { $match: qMatch },
@@ -133,7 +287,9 @@ router.get("/config", async (req, res) => {
 
     res.json({
       editions: KCCPA_EDITIONS,
-      modules: formattedModules
+      modules: formattedModules,
+      interviewQuestions: KCCPA_INTERVIEW_QUESTIONS,
+      disclaimer: KCCPA_DISCLAIMER
     });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -230,7 +386,6 @@ router.post("/questions", async (req, res) => {
       options,
       correctOptionIndex,
       reverseScored,
-      maxScore,
       explanation,
       order,
       isActive
@@ -254,10 +409,9 @@ router.post("/questions", async (req, res) => {
           : Number(o.score ?? idx + 1)
     }));
 
-    const computedMax =
-      questionType === "mcq"
-        ? 1
-        : Math.max(...cleanOptions.map((o) => Number(o.score) || 0), Number(maxScore) || 5);
+    const scores = cleanOptions.map((o) => Number(o.score) || 0);
+    const minScore = questionType === "mcq" ? 0 : Math.min(...scores);
+    const maxScore = questionType === "mcq" ? 1 : Math.max(...scores, 1);
 
     const qDoc = new AssessmentQuestion({
       moduleId,
@@ -269,8 +423,10 @@ router.post("/questions", async (req, res) => {
       options: cleanOptions,
       correctOptionIndex: questionType === "mcq" ? Number(correctOptionIndex ?? 0) : null,
       reverseScored: Boolean(reverseScored),
-      maxScore: computedMax,
+      minScore,
+      maxScore,
       explanation: (explanation || "").trim(),
+      sourceVersion: "custom",
       order: Number(order) || 100,
       isActive: isActive !== false
     });
@@ -325,12 +481,14 @@ router.put("/questions/:id", async (req, res) => {
         score: effectiveType === "mcq" ? (idx === effCorrectIdx ? 1 : 0) : Number(o.score ?? idx + 1)
       }));
       qDoc.correctOptionIndex = effectiveType === "mcq" ? effCorrectIdx : null;
-      qDoc.maxScore =
-        effectiveType === "mcq" ? 1 : Math.max(...qDoc.options.map((o) => Number(o.score) || 0), 1);
+      const scores = qDoc.options.map((o) => Number(o.score) || 0);
+      qDoc.minScore = effectiveType === "mcq" ? 0 : Math.min(...scores);
+      qDoc.maxScore = effectiveType === "mcq" ? 1 : Math.max(...scores, 1);
     } else if (correctOptionIndex !== undefined && qDoc.questionType === "mcq") {
       qDoc.correctOptionIndex = Number(correctOptionIndex);
     }
 
+    qDoc.sourceVersion = "custom";
     qDoc.updatedAt = new Date();
     await qDoc.save();
     const out = qDoc.toObject();
@@ -341,7 +499,7 @@ router.put("/questions/:id", async (req, res) => {
   }
 });
 
-// PATCH /api/kccpa/questions/:id/toggle — Toggle active status
+// PATCH /api/kccpa/questions/:id/toggle
 router.patch("/questions/:id/toggle", async (req, res) => {
   try {
     const qDoc = await AssessmentQuestion.findById(req.params.id);
@@ -355,7 +513,7 @@ router.patch("/questions/:id/toggle", async (req, res) => {
   }
 });
 
-// DELETE /api/kccpa/questions/:id — Delete a question
+// DELETE /api/kccpa/questions/:id
 router.delete("/questions/:id", async (req, res) => {
   try {
     await AssessmentQuestion.findByIdAndDelete(req.params.id);
@@ -365,7 +523,7 @@ router.delete("/questions/:id", async (req, res) => {
   }
 });
 
-// POST /api/kccpa/questions/bulk — Bulk import questions from JSON array (parsed from CSV or JSON upload)
+// POST /api/kccpa/questions/bulk
 router.post("/questions/bulk", async (req, res) => {
   try {
     const items = Array.isArray(req.body.questions) ? req.body.questions : [];
@@ -410,6 +568,7 @@ router.post("/questions/bulk", async (req, res) => {
         score: questionType === "mcq" ? (idx === correctIdx ? 1 : 0) : Number(o.score ?? idx + 1)
       }));
 
+      const scores = cleanOptions.map((o) => Number(o.score) || 0);
       docsToInsert.push({
         moduleId,
         edition,
@@ -420,8 +579,10 @@ router.post("/questions/bulk", async (req, res) => {
         options: cleanOptions,
         correctOptionIndex: correctIdx,
         reverseScored: Boolean(raw.reverseScored),
-        maxScore: questionType === "mcq" ? 1 : Math.max(...cleanOptions.map((o) => Number(o.score) || 0), 1),
+        minScore: questionType === "mcq" ? 0 : Math.min(...scores),
+        maxScore: questionType === "mcq" ? 1 : Math.max(...scores, 1),
         explanation: String(raw.explanation || "").trim(),
+        sourceVersion: "custom",
         order: Number(raw.order) || 100 + i,
         isActive: raw.isActive !== false
       });
@@ -444,7 +605,7 @@ router.post("/questions/bulk", async (req, res) => {
   }
 });
 
-// POST /api/kccpa/questions/restore-samples — Ensure all default sample questions exist
+// POST /api/kccpa/questions/restore-samples — Sync v1.0 Master Bank & clean duplicates
 router.post("/questions/restore-samples", async (req, res) => {
   try {
     const existing = await AssessmentQuestion.find({}, "moduleId edition subtestKey prompt");
@@ -455,13 +616,24 @@ router.post("/questions/restore-samples", async (req, res) => {
     if (missing.length > 0) {
       await AssessmentQuestion.insertMany(missing);
     }
-    res.json({ success: true, restoredCount: missing.length });
+    const removedDuplicates = await deduplicateExactQuestions();
+    res.json({ success: true, restoredCount: missing.length, removedDuplicates });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
-// POST /api/kccpa/submit — Score & store patient/user assessment submission
+// POST /api/kccpa/questions/deduplicate
+router.post("/questions/deduplicate", async (req, res) => {
+  try {
+    const removedCount = await deduplicateExactQuestions();
+    res.json({ success: true, removedCount });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// POST /api/kccpa/submit — KCCPA v1.0 Universal Scoring, Validity Checks & 13 Career Clusters
 router.post("/submit", async (req, res) => {
   try {
     const {
@@ -473,7 +645,10 @@ router.post("/submit", async (req, res) => {
       edition,
       language,
       mode,
+      respondent,
+      referralPurpose,
       answers,
+      totalPresented,
       durationSeconds,
       assignmentId
     } = req.body;
@@ -495,12 +670,15 @@ router.post("/submit", async (req, res) => {
       });
     });
 
+    const editionObj = KCCPA_EDITIONS.find((e) => e.key === edition);
+    const formCode = editionObj?.formCode || edition.toUpperCase();
+
     const scoredAnswers = [];
     const moduleAgg = {};
     const subtestAgg = {};
     const strengthAgg = {};
     STRENGTH_CATEGORIES.forEach((c) => {
-      strengthAgg[c] = { earned: 0, max: 0 };
+      strengthAgg[c] = { earned: 0, min: 0, max: 0 };
     });
 
     answers.forEach((ans) => {
@@ -510,18 +688,23 @@ router.post("/submit", async (req, res) => {
       if (isNaN(selIdx) || selIdx < 0 || selIdx >= (q.options || []).length) return;
 
       let scoreEarned = 0;
-      let maxPossible = Number(q.maxScore) || 1;
+      let minPossible = 0;
+      let maxPossible = 1;
       let isCorrect = null;
 
       if (q.questionType === "mcq") {
+        minPossible = 0;
         maxPossible = 1;
         isCorrect = selIdx === Number(q.correctOptionIndex);
         scoreEarned = isCorrect ? 1 : 0;
       } else {
         const opt = q.options[selIdx];
+        const scores = (q.options || []).map((o, idx) => Number(o.score ?? idx + 1));
+        minPossible = q.minScore !== undefined ? Number(q.minScore) : Math.min(...scores);
+        maxPossible = q.maxScore !== undefined ? Number(q.maxScore) : Math.max(...scores);
         const rawScore = Number(opt?.score ?? selIdx + 1);
-        maxPossible = Math.max(...(q.options || []).map((o) => Number(o.score) || 0), 5);
-        scoreEarned = q.reverseScored ? Math.max(1, maxPossible + 1 - rawScore) : rawScore;
+        // Section 6 Reverse scoring: min + max - raw (e.g. 1+5-raw -> 5,4,3,2,1)
+        scoreEarned = q.reverseScored ? minPossible + maxPossible - rawScore : rawScore;
       }
 
       scoredAnswers.push({
@@ -530,6 +713,7 @@ router.post("/submit", async (req, res) => {
         subtestKey: q.subtestKey,
         selectedIndex: selIdx,
         scoreEarned,
+        minPossible,
         maxPossible,
         isCorrect
       });
@@ -537,14 +721,17 @@ router.post("/submit", async (req, res) => {
       if (!moduleAgg[q.moduleId]) {
         const mInfo = modMap.get(q.moduleId);
         moduleAgg[q.moduleId] = {
+          domainCode: mInfo?.domainCode || "",
           title: mInfo?.title || q.moduleId,
           titleMr: mInfo?.titleMr || "",
           earned: 0,
+          min: 0,
           max: 0,
           questionsAnswered: 0
         };
       }
       moduleAgg[q.moduleId].earned += scoreEarned;
+      moduleAgg[q.moduleId].min += minPossible;
       moduleAgg[q.moduleId].max += maxPossible;
       moduleAgg[q.moduleId].questionsAnswered += 1;
 
@@ -558,15 +745,18 @@ router.post("/submit", async (req, res) => {
           nameMr: sMeta?.nameMr || "",
           strengthCategory: sMeta?.strengthCategory || "",
           earned: 0,
+          min: 0,
           max: 0
         };
       }
       subtestAgg[q.subtestKey].earned += scoreEarned;
+      subtestAgg[q.subtestKey].min += minPossible;
       subtestAgg[q.subtestKey].max += maxPossible;
 
       const sCat = sMeta?.strengthCategory;
       if (sCat && strengthAgg[sCat]) {
         strengthAgg[sCat].earned += scoreEarned;
+        strengthAgg[sCat].min += minPossible;
         strengthAgg[sCat].max += maxPossible;
       }
     });
@@ -575,26 +765,28 @@ router.post("/submit", async (req, res) => {
       return res.status(400).json({ error: "No valid answers matched active assessment questions." });
     }
 
+    // Section 6 Normalized Percentages & Provisional Bands
     const moduleScores = {};
     let totalEarned = 0;
+    let totalMin = 0;
     let totalMax = 0;
     Object.entries(moduleAgg).forEach(([mId, val]) => {
-      const pct = val.max > 0 ? Math.round((val.earned / val.max) * 100) : 0;
-      moduleScores[mId] = { ...val, percentage: pct };
+      const pct = normalizedPct(val.earned, val.min, val.max);
+      moduleScores[mId] = { ...val, percentage: pct, band: getProvisionalBand(pct) };
       totalEarned += val.earned;
+      totalMin += val.min;
       totalMax += val.max;
     });
 
     const subtestScores = {};
     Object.entries(subtestAgg).forEach(([k, val]) => {
-      subtestScores[k] = {
-        ...val,
-        percentage: val.max > 0 ? Math.round((val.earned / val.max) * 100) : 0
-      };
+      const pct = normalizedPct(val.earned, val.min, val.max);
+      subtestScores[k] = { ...val, percentage: pct, band: getProvisionalBand(pct) };
     });
 
-    // Compute RIASEC Top-3 code
+    // Section 11 RIASEC Top-3 Code & Spread
     let riasecCode = "";
+    let riasecSpread = 0;
     const riasecEntries = Object.keys(RIASEC_LETTER)
       .filter((k) => subtestScores[k])
       .map((k) => ({ letter: RIASEC_LETTER[k], pct: subtestScores[k].percentage }))
@@ -604,41 +796,58 @@ router.post("/submit", async (req, res) => {
         .slice(0, 3)
         .map((e) => e.letter)
         .join("");
+      riasecSpread = riasecEntries[0].pct - riasecEntries[riasecEntries.length - 1].pct;
     }
 
-    // Compute Big Five Profile
+    // Personality Continuum Profile
     const bigFiveProfile = {};
-    ["openness", "conscientiousness", "extraversion", "agreeableness", "emotional_stability"].forEach((trait) => {
-      if (subtestScores[trait]) bigFiveProfile[trait] = subtestScores[trait].percentage;
-    });
+    ["openness", "conscientiousness", "extraversion", "agreeableness", "emotional_stability", "assertiveness"].forEach(
+      (trait) => {
+        if (subtestScores[trait]) bigFiveProfile[trait] = subtestScores[trait].percentage;
+      }
+    );
 
-    // Compute 8 Personal Strengths Profile
+    // 8 Personal Strengths Profile (normalized)
     const strengthsProfile = {};
     STRENGTH_CATEGORIES.forEach((cat) => {
       const s = strengthAgg[cat];
-      strengthsProfile[cat] = s.max > 0 ? Math.round((s.earned / s.max) * 100) : 0;
+      strengthsProfile[cat] = s.max > s.min ? normalizedPct(s.earned, s.min, s.max) : 0;
     });
 
-    const overallPercentage = totalMax > 0 ? Math.round((totalEarned / totalMax) * 100) : 0;
-    const careerSuggestions = computeCareerSuggestions({ edition, riasecCode, strengthsProfile });
+    const overallPercentage = normalizedPct(totalEarned, totalMin, totalMax);
+    const careerClusters = computeCareerClusters({ subtestScores, moduleScores });
+    const careerSuggestions = careerClusters.slice(0, 4).map((c) => `${c.name} (${c.index}% profile alignment) — ${c.examplePathways}`);
+    const validityFlags = computeValidityFlags({
+      scoredAnswers,
+      qMap,
+      durationSeconds: Number(durationSeconds) || 0,
+      totalPresented: Number(totalPresented) || scoredAnswers.length
+    });
 
     const submission = new AssessmentSubmission({
       submissionId: `KCCPA-${Date.now()}`,
+      version: "KCCPA v1.0 (2026)",
       patientId: patientId || "",
       patientName: patientName.trim(),
       patientEmail: (patientEmail || "").toLowerCase().trim(),
       patientPhone: (patientPhone || "").trim(),
       age: age ? Number(age) : null,
       edition,
+      formCode,
       language: language || "both",
       mode: mode || (Object.keys(moduleScores).length > 1 ? "battery" : "single"),
+      respondent: respondent || "Self",
+      referralPurpose: (referralPurpose || "").trim(),
       modulesCompleted: Object.keys(moduleScores),
       answers: scoredAnswers,
       moduleScores,
       subtestScores,
       riasecCode,
+      riasecSpread,
       bigFiveProfile,
       strengthsProfile,
+      careerClusters,
+      validityFlags,
       overallPercentage,
       careerSuggestions,
       durationSeconds: Number(durationSeconds) || 0
@@ -662,7 +871,7 @@ router.post("/submit", async (req, res) => {
   }
 });
 
-// GET /api/kccpa/submissions — Fetch all (Doctor) or filtered by patient email/phone/id
+// GET /api/kccpa/submissions
 router.get("/submissions", async (req, res) => {
   res.set("Cache-Control", "no-store, no-cache, must-revalidate, private");
   try {
@@ -688,14 +897,15 @@ router.get("/submissions", async (req, res) => {
   }
 });
 
-// PATCH /api/kccpa/submissions/:id/notes — Doctor saves counsellor notes
+// PATCH /api/kccpa/submissions/:id/notes — Save Counsellor Notes, 11 Interview Answers & 30/90/365 Action Plan
 router.patch("/submissions/:id/notes", async (req, res) => {
   try {
-    const sub = await AssessmentSubmission.findByIdAndUpdate(
-      req.params.id,
-      { doctorNotes: req.body.doctorNotes || "", reviewedByDoctor: true },
-      { new: true }
-    );
+    const updateObj = { reviewedByDoctor: true };
+    if (req.body.doctorNotes !== undefined) updateObj.doctorNotes = req.body.doctorNotes;
+    if (req.body.counsellorInterview !== undefined) updateObj.counsellorInterview = req.body.counsellorInterview;
+    if (req.body.actionPlan !== undefined) updateObj.actionPlan = req.body.actionPlan;
+
+    const sub = await AssessmentSubmission.findByIdAndUpdate(req.params.id, updateObj, { new: true });
     if (!sub) return res.status(404).json({ error: "Submission not found" });
     const doc = sub.toObject();
     doc.id = doc._id.toString();

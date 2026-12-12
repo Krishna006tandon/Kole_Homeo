@@ -167,6 +167,7 @@ export const api = {
       body: JSON.stringify({ questions })
     }),
   restoreKccpaSamples: () => request("/api/kccpa/questions/restore-samples", { method: "POST" }),
+  deduplicateKccpaQuestions: () => request("/api/kccpa/questions/deduplicate", { method: "POST" }),
   submitKccpaAssessment: (payload) =>
     request("/api/kccpa/submit", {
       method: "POST",
@@ -181,12 +182,14 @@ export const api = {
     qs.set("_t", Date.now());
     return request(`/api/kccpa/submissions?${qs.toString()}`);
   },
-  saveKccpaSubmissionNotes: (id, doctorNotes) =>
-    request(`/api/kccpa/submissions/${id}/notes`, {
+  saveKccpaSubmissionNotes: (id, payload) => {
+    const body = typeof payload === "string" ? { doctorNotes: payload } : payload;
+    return request(`/api/kccpa/submissions/${id}/notes`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ doctorNotes })
-    }),
+      body: JSON.stringify(body)
+    });
+  },
   deleteKccpaSubmission: (id) => request(`/api/kccpa/submissions/${id}`, { method: "DELETE" }),
   getKccpaAssignments: (params = {}) => {
     const qs = new URLSearchParams();

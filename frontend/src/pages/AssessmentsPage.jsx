@@ -32,7 +32,9 @@ export default function AssessmentsPage() {
     patientName: patient?.name || "",
     patientEmail: patient?.email || "",
     patientPhone: patient?.phone || "",
-    age: ""
+    age: "",
+    respondent: "Self",
+    referralPurpose: ""
   });
 
   // Active test runner state
@@ -215,6 +217,7 @@ export default function AssessmentsPage() {
         language,
         mode: activeRunner.mode,
         answers: answerList,
+        totalPresented: activeRunner.questions.length,
         durationSeconds,
         assignmentId: activeRunner.assignmentId
       });
@@ -430,7 +433,9 @@ export default function AssessmentsPage() {
   }
 
   // MAIN CATALOG & EDITION SELECTOR VIEW
-  const accessibleBatteryModules = editionModules.filter((m) => canAccessModule(m).allowed);
+  const accessibleBatteryModules = editionModules.filter(
+    (m) => m.moduleId !== "parent_obs" && canAccessModule(m).allowed
+  );
   const totalSampleQuestionsInEdition = accessibleBatteryModules.reduce(
     (sum, m) => sum + (m.questionCounts?.byEdition?.[selectedEdition] || 0),
     0
@@ -441,14 +446,14 @@ export default function AssessmentsPage() {
       {/* Hero Banner */}
       <div className="tests-header-banner">
         <h2>
-          <i className="fa-solid fa-brain" /> KCCPA — Kole Career &amp; Personality Assessment
+          <i className="fa-solid fa-brain" /> KCCPA™ v1.0 — Kole Comprehensive Career &amp; Personality Assessment
         </h2>
         <p>
-          8-Module Bilingual Assessment System (English &amp; मराठी) across 5 Age-Specific Editions — Aptitude, Holland RIASEC
-          Interests, Big Five Personality, Emotional Competency, Social Skills, Values, Academic Profile &amp; Career Readiness.
+          9-Domain Bilingual Screening &amp; Counselling Framework (English &amp; मराठी) across 5 Age Forms (KCCPA-C to KCCPA-A) —
+          Interest, Aptitude Prototype, Work Style, Emotional, Social, Behavioural, Values, Learning &amp; Career Readiness.
         </p>
         <div className="tests-safe-pill">
-          <i className="fa-solid fa-shield-heart" /> Managed &amp; Reviewed by Dr. Harshalata Kole (MA Psychology)
+          <i className="fa-solid fa-shield-heart" /> Screening &amp; Counselling Tool (Not an IQ or Clinical Diagnostic Test) • Dr. Harshalata Kole (MA Psychology)
         </div>
       </div>
 
@@ -527,6 +532,27 @@ export default function AssessmentsPage() {
               placeholder="Auto-picks edition"
             />
           </div>
+          <div className="portal-form-group">
+            <label>Respondent</label>
+            <select
+              value={takerForm.respondent}
+              onChange={(e) => setTakerForm({ ...takerForm, respondent: e.target.value })}
+            >
+              <option value="Self">Self (Student / Client)</option>
+              <option value="Parent / Guardian">Parent / Guardian Observation</option>
+              <option value="Teacher / Counsellor">Teacher / Counsellor</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="portal-form-group" style={{ marginBottom: 16 }}>
+          <label>Purpose / Referral Question (Optional — e.g. Stream choice after 10th, Career switch)</label>
+          <input
+            type="text"
+            value={takerForm.referralPurpose}
+            onChange={(e) => setTakerForm({ ...takerForm, referralPurpose: e.target.value })}
+            placeholder="What decision are you exploring?"
+          />
         </div>
 
         {/* 5 Age Editions Selector */}
@@ -556,7 +582,9 @@ export default function AssessmentsPage() {
                     {ed.ageRange}
                   </span>
                 </div>
-                <div style={{ fontSize: "0.78rem", color: "var(--light)", marginTop: 4 }}>{ed.focus}</div>
+                <div style={{ fontSize: "0.76rem", color: "var(--light)", marginTop: 4 }}>
+                  {ed.focus} {ed.approxTime ? `• ${ed.approxTime}` : ""}
+                </div>
               </button>
             );
           })}
@@ -580,11 +608,11 @@ export default function AssessmentsPage() {
       >
         <div>
           <h3 style={{ margin: "0 0 4px" }}>
-            Complete 8-Module KCCPA Battery ({editions.find((e) => e.key === selectedEdition)?.name || selectedEdition})
+            Complete {accessibleBatteryModules.length}-Domain KCCPA™ Battery ({editions.find((e) => e.key === selectedEdition)?.name || selectedEdition})
           </h3>
           <p style={{ margin: 0, color: "var(--light)", fontSize: "0.9rem" }}>
-            Take all {accessibleBatteryModules.length} enabled modules together ({totalSampleQuestionsInEdition} active questions loaded) to
-            generate your complete RIASEC Code, Big Five Profile &amp; 8 Personal Strengths Report.
+            Take all {accessibleBatteryModules.length} self-report domains ({totalSampleQuestionsInEdition} active items) to generate
+            your RIASEC Code, 13 Career Cluster Compatibility Index &amp; Integrated Profile.
           </p>
         </div>
         <button

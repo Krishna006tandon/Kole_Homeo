@@ -12,7 +12,8 @@ const SubtestSchema = new mongoose.Schema(
 );
 
 const AssessmentTestSchema = new mongoose.Schema({
-  moduleId: { type: String, required: true, unique: true }, // aptitude, interest, personality, emotional, social, values, academic, readiness
+  moduleId: { type: String, required: true, unique: true },
+  domainCode: { type: String, default: "" }, // I, A, P, E, S, B, V, L, R, PT
   order: { type: Number, default: 1 },
   title: { type: String, required: true },
   titleMr: { type: String, default: "" },
@@ -23,7 +24,7 @@ const AssessmentTestSchema = new mongoose.Schema({
   icon: { type: String, default: "fa-clipboard-check" },
   color: { type: String, default: "#0080B8" },
   durationMinutes: { type: Number, default: 20 },
-  blueprintTotalQuestions: { type: Number, default: 30 },
+  blueprintTotalQuestions: { type: Number, default: 10 },
   questionFormat: { type: String, enum: ["mcq", "likert", "sjt", "mixed"], default: "mixed" },
   scoringMethod: {
     type: String,

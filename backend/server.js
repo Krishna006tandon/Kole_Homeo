@@ -133,38 +133,43 @@ if (isRazorpayConfigured) {
   console.log("Razorpay running in test-ready simulation mode (set RAZORPAY_KEY_ID & RAZORPAY_KEY_SECRET in .env for live payments).");
 }
 
-// Seed Database on initial run
+// Seed Database on initial run (singleton promise prevents concurrent race duplicates)
+let seedPromise = null;
 async function seedDatabaseIfEmpty() {
-  try {
-    const settingCount = await DoctorSetting.countDocuments();
-    if (settingCount === 0) {
-      await DoctorSetting.create({
-        key: "clinic_settings",
-        doctorName: "Dr. Harshalata Kole",
-        clinicPhone: "+91 94056 77862",
-        passcode: process.env.DOCTOR_PASSCODE || "doctor123",
-        pin: process.env.DOCTOR_PIN || "1234",
-        consultationFeeOnline: 500
-      });
-      console.log("Seeded default doctor settings into MongoDB");
-    }
+  if (seedPromise) return seedPromise;
+  seedPromise = (async () => {
+    try {
+      const settingCount = await DoctorSetting.countDocuments();
+      if (settingCount === 0) {
+        await DoctorSetting.create({
+          key: "clinic_settings",
+          doctorName: "Dr. Harshalata Kole",
+          clinicPhone: "+91 94056 77862",
+          passcode: process.env.DOCTOR_PASSCODE || "doctor123",
+          pin: process.env.DOCTOR_PIN || "1234",
+          consultationFeeOnline: 500
+        });
+        console.log("Seeded default doctor settings into MongoDB");
+      }
 
-    const productCount = await Product.countDocuments();
-    if (productCount === 0) {
-      await Product.insertMany(DEFAULT_PRODUCTS);
-      console.log("Seeded default wellness store products into MongoDB");
-    }
+      const productCount = await Product.countDocuments();
+      if (productCount === 0) {
+        await Product.insertMany(DEFAULT_PRODUCTS);
+        console.log("Seeded default wellness store products into MongoDB");
+      }
 
-    const couponCount = await Coupon.countDocuments();
-    if (couponCount === 0) {
-      await Coupon.insertMany(DEFAULT_COUPONS);
-      console.log("Seeded default promo coupons into MongoDB");
-    }
+      const couponCount = await Coupon.countDocuments();
+      if (couponCount === 0) {
+        await Coupon.insertMany(DEFAULT_COUPONS);
+        console.log("Seeded default promo coupons into MongoDB");
+      }
 
-    await seedKccpaIfEmpty();
-  } catch (err) {
-    console.warn("Database seed warning:", err.message);
-  }
+      await seedKccpaIfEmpty();
+    } catch (err) {
+      console.warn("Database seed warning:", err.message);
+    }
+  })();
+  return seedPromise;
 }
 
 // ==========================================

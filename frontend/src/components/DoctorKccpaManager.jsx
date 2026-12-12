@@ -3,11 +3,11 @@ import { api } from "../services/api";
 import KccpaReportModal from "./KccpaReportModal";
 
 const DEFAULT_LIKERT_OPTS = [
-  { text: "Strongly Disagree", textMr: "पूर्णपणे असहमत", score: 1 },
-  { text: "Disagree", textMr: "असहमत", score: 2 },
-  { text: "Neutral", textMr: "तटस्थ", score: 3 },
-  { text: "Agree", textMr: "सहमत", score: 4 },
-  { text: "Strongly Agree", textMr: "पूर्णपणे सहमत", score: 5 }
+  { text: "Not at all true of me", textMr: "माझ्याबद्दल अजिबात खरे नाही", score: 1 },
+  { text: "A little true", textMr: "थोडेसे खरे", score: 2 },
+  { text: "Sometimes true", textMr: "कधीकधी खरे", score: 3 },
+  { text: "Mostly true", textMr: "बऱ्याच अंशी खरे", score: 4 },
+  { text: "Very true of me", textMr: "माझ्याबद्दल पूर्णपणे खरे", score: 5 }
 ];
 
 const DEFAULT_MCQ_OPTS = [
@@ -265,7 +265,8 @@ export default function DoctorKccpaManager({ showToast, patientsDir = [] }) {
   const handleRestoreSamples = async () => {
     try {
       const res = await api.restoreKccpaSamples();
-      showToast(`Restored ${res.restoredCount} missing sample question(s).`, "success");
+      const dedupMsg = res.removedDuplicates ? ` & cleaned ${res.removedDuplicates} duplicate(s)` : "";
+      showToast(`Restored ${res.restoredCount} missing sample question(s)${dedupMsg}.`, "success");
       loadQuestions();
       loadAll();
     } catch (err) {
@@ -657,6 +658,7 @@ export default function DoctorKccpaManager({ showToast, patientsDir = [] }) {
                           {q.questionType === "mcq" && q.correctOptionIndex !== null
                             ? ` • Answer: ${String.fromCharCode(65 + Number(q.correctOptionIndex))}`
                             : ""}
+                          {q.reverseScored ? " • [R] Reverse-Scored" : ""}
                         </div>
                       </td>
                       <td>
@@ -959,11 +961,11 @@ export default function DoctorKccpaManager({ showToast, patientsDir = [] }) {
                   <tr>
                     <th>Submission ID</th>
                     <th>Participant</th>
-                    <th>Edition</th>
-                    <th>Modules</th>
+                    <th>Form / Edition</th>
+                    <th>Domains</th>
                     <th>RIASEC</th>
                     <th>Score</th>
-                    <th>Reviewed</th>
+                    <th>Validity / Review</th>
                     <th>Actions</th>
                   </tr>
                 </thead>
@@ -983,14 +985,19 @@ export default function DoctorKccpaManager({ showToast, patientsDir = [] }) {
                           {s.patientId ? ` (#${s.patientId})` : ""}
                           {s.patientPhone ? <div style={{ fontSize: "0.76rem", color: "var(--light)" }}>{s.patientPhone}</div> : null}
                         </td>
-                        <td><span className="portal-badge primary">{s.edition?.toUpperCase()}</span></td>
-                        <td>{(s.modulesCompleted || []).length} / 8</td>
+                        <td><span className="portal-badge primary">{s.formCode || s.edition?.toUpperCase()}</span></td>
+                        <td>{(s.modulesCompleted || []).length} / 10</td>
                         <td><strong>{s.riasecCode || "—"}</strong></td>
                         <td><strong>{s.overallPercentage}%</strong></td>
                         <td>
-                          <span className={`portal-badge ${s.reviewedByDoctor ? "success" : "warning"}`}>
-                            {s.reviewedByDoctor ? "Reviewed" : "Pending"}
-                          </span>
+                          <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                            <span className={`portal-badge ${s.validityFlags?.status === "Review Recommended" ? "warning" : "primary"}`}>
+                              {s.validityFlags?.status || "Valid"}
+                            </span>
+                            <span className={`portal-badge ${s.reviewedByDoctor ? "success" : "warning"}`}>
+                              {s.reviewedByDoctor ? "Reviewed" : "Pending"}
+                            </span>
+                          </div>
                         </td>
                         <td>
                           <div className="table-actions">
